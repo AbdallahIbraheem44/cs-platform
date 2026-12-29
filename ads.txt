@@ -1,0 +1,22 @@
+# ads.txt — Authorized Digital Sellers
+# ---------------------------------------------------------------
+# CS Dev Platform
+#
+# This file tells ad exchanges which sellers are authorized to
+# sell inventory on csdevplatform.com.
+#
+# When you are approved by Google AdSense, replace the publisher
+# ID below with your own numeric Publisher ID (digits only, no
+# "pub-" prefix) and uncomment the line.
+#
+# Example (replace 0000000000000000 with your publisher ID):
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
+#
+# Only one line per authorized seller is required.
+# For Google AdSense, the required line is always:
+#   google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+#
+# Until AdSense is activated, this file contains no active
+# entries. Do not add unverified entries — invalid lines can
+# affect ad serving.
+# ---------------------------------------------------------------

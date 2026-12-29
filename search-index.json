@@ -1,0 +1,102 @@
+{
+  "items": [
+    {
+      "title": "JSON Formatter",
+      "url": "tool_template.html?tool=json_formatter",
+      "description": "Beautify, validate, and minify JSON instantly. Handles large payloads without breaking a sweat.",
+      "category": "Developer Tool",
+      "tags": ["json", "formatter", "validator", "minify", "pretty_print", "beautify"]
+    },
+    {
+      "title": "Base64 Encoder / Decoder",
+      "url": "tool_template.html?tool=base64",
+      "description": "Encode and decode Base64 strings for text, data URLs, and binary payloads in both directions.",
+      "category": "Developer Tool",
+      "tags": ["base64", "encode", "decode", "string", "binary", "data_url"]
+    },
+    {
+      "title": "Regex Tester",
+      "url": "tool_template.html?tool=regex_tester",
+      "description": "Test JavaScript regular expressions with live highlighting, match groups, and flag explanations.",
+      "category": "Developer Tool",
+      "tags": ["regex", "regular_expressions", "tester", "javascript", "match", "flags"]
+    },
+    {
+      "title": "UUID Generator",
+      "url": "tool_template.html?tool=uuid_generator",
+      "description": "Generate cryptographically random v4 UUIDs in bulk with a single click. Copy the whole batch or one at a time.",
+      "category": "Developer Tool",
+      "tags": ["uuid", "guid", "generator", "id", "v4", "random"]
+    },
+    {
+      "title": "SHA-256 Hash Generator",
+      "url": "tool_template.html?tool=hash_generator",
+      "description": "Compute SHA-256 and SHA-1 digests from text using the browser's built-in Web Crypto API.",
+      "category": "Developer Tool",
+      "tags": ["hash", "sha256", "sha1", "crypto", "checksum", "digest", "web_crypto"]
+    },
+    {
+      "title": "Unix Timestamp Converter",
+      "url": "tool_template.html?tool=timestamp_converter",
+      "description": "Convert Unix timestamps to ISO dates and back, in UTC and local time, with millisecond precision.",
+      "category": "Developer Tool",
+      "tags": ["timestamp", "unix", "epoch", "date", "time", "converter", "iso"]
+    },
+    {
+      "title": "URL Encoder / Decoder",
+      "url": "tool_template.html?tool=url_encoder",
+      "description": "Encode and decode URI components safely for query strings, path segments, and redirect URLs.",
+      "category": "Developer Tool",
+      "tags": ["url", "uri", "encode", "decode", "percent", "query", "component"]
+    },
+    {
+      "title": "JWT Decoder",
+      "url": "tool_template.html?tool=jwt_decoder",
+      "description": "Decode JSON Web Token headers and payloads locally — nothing is uploaded, nothing is logged.",
+      "category": "Developer Tool",
+      "tags": ["jwt", "token", "decode", "auth", "json_web_token", "header", "payload"]
+    },
+    {
+      "title": "Big-O Notation Cheat Sheet",
+      "url": "guide_template.html?guide=big_o_notation",
+      "description": "Understand time and space complexity with clear examples across the most common algorithms.",
+      "category": "CS Guide",
+      "tags": ["big_o", "complexity", "algorithms", "cheatsheet", "time", "space"]
+    },
+    {
+      "title": "Data Structures Cheat Sheet",
+      "url": "guide_template.html?guide=data_structures",
+      "description": "Arrays, linked lists, hash tables, trees, graphs, and heaps explained clearly with trade-offs.",
+      "category": "CS Guide",
+      "tags": ["data_structures", "arrays", "linked_lists", "trees", "graphs", "heaps", "cheatsheet"]
+    },
+    {
+      "title": "Git Commands Cheat Sheet",
+      "url": "guide_template.html?guide=git_cheatsheet",
+      "description": "The Git commands you actually need, organized by workflow — from first commit to rebase.",
+      "category": "CS Guide",
+      "tags": ["git", "version_control", "commands", "cheatsheet", "rebase", "merge", "commit"]
+    },
+    {
+      "title": "HTTP Status Codes Cheat Sheet",
+      "url": "guide_template.html?guide=http_status_codes",
+      "description": "All the HTTP response codes you'll actually see in production, with real-world examples.",
+      "category": "CS Guide",
+      "tags": ["http", "status_codes", "rest", "api", "cheatsheet", "responses"]
+    },
+    {
+      "title": "SQL Joins Explained",
+      "url": "guide_template.html?guide=sql_joins",
+      "description": "INNER, LEFT, RIGHT, FULL, and CROSS joins with visual diagrams and runnable examples.",
+      "category": "CS Guide",
+      "tags": ["sql", "joins", "database", "queries", "inner_join", "left_join", "relational"]
+    },
+    {
+      "title": "JavaScript ES6+ Cheat Sheet",
+      "url": "guide_template.html?guide=javascript_es6",
+      "description": "Arrow functions, destructuring, promises, async/await, modules, and the rest of modern JS.",
+      "category": "CS Guide",
+      "tags": ["javascript", "es6", "es2020", "async", "promises", "modules", "cheatsheet"]
+    }
+  ]
+}

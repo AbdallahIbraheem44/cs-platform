@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CS Dev Platform — Fast Developer Tools &amp; Computer Science Guides</title>
+  <meta name="description" content="Free browser-based developer tools, computer science guides, cheat sheets, and curated learning resources. Zero signup, zero tracking, pure client-side.">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="CS Dev Platform — Fast Developer Tools &amp; CS Guides">
+  <meta property="og:description" content="Free browser-based developer tools, computer science guides, cheat sheets, and curated learning resources.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://csdevplatform.com/">
+  <link rel="canonical" href="https://csdevplatform.com/">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('csdev.theme');
+        if (t === 'dark' || t === 'light') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" role="banner">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="CS Dev Platform home">
+        <span class="brand__mark" aria-hidden="true">CS</span>
+        <span>CS Dev Platform</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="#tools">Tools</a>
+        <a href="#guides">CS Guides</a>
+        <a href="resources.html#cheat-sheets">Cheat Sheets</a>
+        <a href="resources.html#roadmaps">Roadmaps</a>
+        <a href="resources.html">Resources</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="search search--header" data-search>
+          <div class="search__field">
+            <svg class="search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.5-3.5"></path>
+            </svg>
+            <label class="sr-only" for="search-header">Search tools, guides, and resources</label>
+            <input
+              id="search-header"
+              type="search"
+              placeholder="Search tools, guides, resources…"
+              autocomplete="off"
+              spellcheck="false"
+              aria-expanded="false"
+              aria-controls="search-header-results"
+              data-search-input
+            >
+          </div>
+          <div id="search-header-results" class="search-results" role="listbox" data-search-results></div>
+        </div>
+
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false">
+          <span aria-hidden="true" data-theme-icon>☾</span>
+        </button>
+
+        <button class="icon-btn nav-toggle" type="button" data-menu-toggle aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile" data-mobile-nav>
+      <div class="search search--mobile" data-search>
+        <div class="search__field">
+          <svg class="search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <label class="sr-only" for="search-mobile">Search tools, guides, and resources</label>
+          <input
+            id="search-mobile"
+            type="search"
+            placeholder="Search tools, guides, resources…"
+            autocomplete="off"
+            spellcheck="false"
+            aria-expanded="false"
+            aria-controls="search-mobile-results"
+            data-search-input
+          >
+        </div>
+        <div id="search-mobile-results" class="search-results" role="listbox" data-search-results></div>
+      </div>
+
+      <div class="mobile-nav__links">
+        <a href="#tools">Tools</a>
+        <a href="#guides">CS Guides</a>
+        <a href="resources.html#cheat-sheets">Cheat Sheets</a>
+        <a href="resources.html#roadmaps">Roadmaps</a>
+        <a href="resources.html">Resources</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" class="site-main">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero-content">
+        <span class="eyebrow">Zero signup · Pure client-side · Runs in your browser</span>
+        <h1>Fast developer tools and CS guides that just work.</h1>
+        <p>Hand-built utilities, cheat sheets, and hands-on guides for programmers and computer science students — all client-side, no accounts, no tracking, no waiting.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#tools">Explore Tools</a>
+          <a class="btn btn-secondary" href="#guides">Browse CS Guides</a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <strong>30+</strong>
+            <span>Free tools</span>
+          </div>
+          <div class="hero-stat">
+            <strong>50+</strong>
+            <span>CS guides</span>
+          </div>
+          <div class="hero-stat">
+            <strong>0 ms</strong>
+            <span>Backend latency</span>
+          </div>
+          <div class="hero-stat">
+            <strong>95+</strong>
+            <span>Lighthouse score</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container">
+      <!-- Ad Slot: Leaderboard (hidden until ad network is activated — zero CLS) -->
+      <div class="ad-slot ad-hidden ad-slot--leaderboard" aria-hidden="true">
+        <span class="ad-slot__label">Ad</span>
+        <span>Ad slot — 728×90</span>
+      </div>
+    </div>
+
+    <!-- TOOLS -->
+    <section id="tools" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Featured Developer Tools</h2>
+            <p>Hand-built utilities that run entirely in your browser. No uploads, no accounts, no waiting.</p>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="resources.html">View all tools →</a>
+        </div>
+
+        <div class="grid grid--tools">
+          <a class="card" href="tool_template.html?tool=json_formatter">
+            <span class="card__icon" aria-hidden="true">{ }</span>
+            <span class="card__title">JSON Formatter</span>
+            <span class="card__desc">Beautify, validate, and minify JSON instantly. Handles large payloads without breaking a sweat.</span>
+            <span class="card__meta">Format · Validate · Minify</span>
+          </a>
+
+          <a class="card" href="tool_template.html?tool=base64">
+            <span class="card__icon" aria-hidden="true">b64</span>
+            <span class="card__title">Base64 Encoder / Decoder</span>
+            <span class="card__desc">Encode and decode Base64 strings for text, data URLs, and binary payloads in both directions.</span>
+            <span class="card__meta">Encode · Decode · UTF-8</span>
+          </a>
+
+          <a class="card" href="tool_template.html?tool=regex_tester">
+            <span class="card__icon" aria-hidden="true">.*</span>
+            <span class="card__title">Regex Tester</span>
+            <span class="card__desc">Test JavaScript regular expressions with live highlighting, match groups, and flag explanations.</span>
+            <span class="card__meta">Match · Flags · Groups</span>
+          </a>
+
+          <a class="card" href="tool_template.html?tool=uuid_generator">
+            <span class="card__icon" aria-hidden="true">uuid</span>
+            <span class="card__title">UUID Generator</span>
+            <span class="card__desc">Generate cryptographically random v4 UUIDs in bulk with a single click. Copy the whole batch or one at a time.</span>
+            <span class="card__meta">v4 · Bulk · Copy</span>
+          </a>
+
+          <a class="card" href="tool_template.html?tool=hash_generator">
+            <span class="card__icon" aria-hidden="true">#</span>
+            <span class="card__title">SHA-256 Hash Generator</span>
+            <span class="card__desc">Compute SHA-256 and SHA-1 digests from text using the browser's built-in Web Crypto API.</span>
+            <span class="card__meta">SHA-256 · SHA-1 · Web Crypto</span>
+          </a>
+
+          <a class="card" href="tool_template.html?tool=timestamp_converter">
+            <span class="card__icon" aria-hidden="true">ts</span>
+            <span class="card__title">Unix Timestamp Converter</span>
+            <span class="card__desc">Convert Unix timestamps to ISO dates and back, in UTC and local time, with millisecond precision.</span>
+            <span class="card__meta">Unix · ISO · Local</span>
+          </a>
+
+          <a class="card" href="tool_template.html?tool=url_encoder">
+            <span class="card__icon" aria-hidden="true">url</span>
+            <span class="card__title">URL Encoder / Decoder</span>
+            <span class="card__desc">Encode and decode URI components safely for query strings, path segments, and redirect URLs.</span>
+            <span class="card__meta">Encode · Decode · URI</span>
+          </a>
+
+          <a class="card" href="tool_template.html?tool=jwt_decoder">
+            <span class="card__icon" aria-hidden="true">jwt</span>
+            <span class="card__title">JWT Decoder</span>
+            <span class="card__desc">Decode JSON Web Token headers and payloads locally — nothing is uploaded, nothing is logged.</span>
+            <span class="card__meta">Decode · Header · Payload</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div class="container">
+      <!-- Ad Slot: Leaderboard -->
+      <div class="ad-slot ad-hidden ad-slot--leaderboard" aria-hidden="true">
+        <span class="ad-slot__label">Ad</span>
+        <span>Ad slot — 728×90</span>
+      </div>
+    </div>
+
+    <!-- GUIDES -->
+    <section id="guides" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Popular CS Guides</h2>
+            <p>Clear, practical explainers and cheat sheets for the topics you actually get asked about.</p>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="resources.html">View all guides →</a>
+        </div>
+
+        <div class="grid grid--guides">
+          <a class="card" href="guide_template.html?guide=big_o_notation">
+            <span class="card__icon" aria-hidden="true">O()</span>
+            <span class="card__title">Big-O Notation Cheat Sheet</span>
+            <span class="card__desc">Understand time and space complexity with clear examples across the most common algorithms.</span>
+            <span class="card__meta">Beginner · 8 min read</span>
+          </a>
+
+          <a class="card" href="guide_template.html?guide=data_structures">
+            <span class="card__icon" aria-hidden="true">ds</span>
+            <span class="card__title">Data Structures Cheat Sheet</span>
+            <span class="card__desc">Arrays, linked lists, hash tables, trees, graphs, and heaps explained clearly with trade-offs.</span>
+            <span class="card__meta">Beginner · 12 min read</span>
+          </a>
+
+          <a class="card" href="guide_template.html?guide=git_cheatsheet">
+            <span class="card__icon" aria-hidden="true">git</span>
+            <span class="card__title">Git Commands Cheat Sheet</span>
+            <span class="card__desc">The Git commands you actually need, organized by workflow — from first commit to rebase.</span>
+            <span class="card__meta">Beginner · 10 min read</span>
+          </a>
+
+          <a class="card" href="guide_template.html?guide=http_status_codes">
+            <span class="card__icon" aria-hidden="true">http</span>
+            <span class="card__title">HTTP Status Codes Cheat Sheet</span>
+            <span class="card__desc">All the HTTP response codes you'll actually see in production, with real-world examples.</span>
+            <span class="card__meta">Intermediate · 7 min read</span>
+          </a>
+
+          <a class="card" href="guide_template.html?guide=sql_joins">
+            <span class="card__icon" aria-hidden="true">sql</span>
+            <span class="card__title">SQL Joins Explained</span>
+            <span class="card__desc">INNER, LEFT, RIGHT, FULL, and CROSS joins with visual diagrams and runnable examples.</span>
+            <span class="card__meta">Beginner · 9 min read</span>
+          </a>
+
+          <a class="card" href="guide_template.html?guide=javascript_es6">
+            <span class="card__icon" aria-hidden="true">js</span>
+            <span class="card__title">JavaScript ES6+ Cheat Sheet</span>
+            <span class="card__desc">Arrow functions, destructuring, promises, async/await, modules, and the rest of modern JS.</span>
+            <span class="card__meta">Intermediate · 14 min read</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div class="container">
+      <!-- Ad Slot: Leaderboard -->
+      <div class="ad-slot ad-hidden ad-slot--leaderboard" aria-hidden="true">
+        <span class="ad-slot__label">Ad</span>
+        <span>Ad slot — 728×90</span>
+      </div>
+    </div>
+
+    <!-- PROGRESS PANEL -->
+    <section class="section section--tight">
+      <div class="container">
+        <div class="progress-panel">
+          <div>
+            <div class="progress-panel__title">Your Learning Progress</div>
+            <div class="progress-panel__hint">
+              Stored only in your browser. <span data-progress-count>0</span> of <span data-progress-total>0</span> items completed.
+            </div>
+          </div>
+          <div class="progress-panel__actions">
+            <button class="btn btn-secondary btn-sm" type="button" data-export-progress>Export JSON</button>
+            <button class="btn btn-secondary btn-sm" type="button" data-import-progress>Import JSON</button>
+            <input type="file" accept="application/json,.json" hidden data-import-input>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h3>Platform</h3>
+          <ul>
+            <li><a href="index.html#tools">Tools</a></li>
+            <li><a href="index.html#guides">CS Guides</a></li>
+            <li><a href="resources.html">Resources</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Learn</h3>
+          <ul>
+            <li><a href="guide_template.html?guide=big_o_notation">Big-O Cheat Sheet</a></li>
+            <li><a href="guide_template.html?guide=data_structures">Data Structures</a></li>
+            <li><a href="guide_template.html?guide=git_cheatsheet">Git Commands</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Company</h3>
+          <ul>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+            <li><a href="terms.html">Terms</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Legal</h3>
+          <ul>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms of Use</a></li>
+            <li><a href="privacy.html#cookies">Cookie Notice</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2025</span> CS Dev Platform. All rights reserved.</span>
+        <span>Built with pure HTML, CSS, and JavaScript.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+  <script>
+    (function () {
+      var yearEl = document.getElementById('year');
+      if (yearEl) yearEl.textContent = new Date().getFullYear();
+    })();
+  </script>
+</body>
+</html>

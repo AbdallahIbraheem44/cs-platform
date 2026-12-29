@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Curated CS Resources — Books, Courses &amp; Tools | CS Dev Platform</title>
+  <meta name="description" content="A curated directory of the best books, courses, and developer tools for computer science students and programmers — organized by subject and vetted by hand.">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Curated CS Resources — Books, Courses &amp; Tools">
+  <meta property="og:description" content="A curated directory of the best books, courses, and developer tools for computer science students and programmers.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://csdevplatform.com/resources.html">
+  <link rel="canonical" href="https://csdevplatform.com/resources.html">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('csdev.theme');
+        if (t === 'dark' || t === 'light') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" role="banner">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="CS Dev Platform home">
+        <span class="brand__mark" aria-hidden="true">CS</span>
+        <span>CS Dev Platform</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="index.html#tools">Tools</a>
+        <a href="index.html#guides">CS Guides</a>
+        <a href="resources.html#cheat-sheets">Cheat Sheets</a>
+        <a href="resources.html#roadmaps">Roadmaps</a>
+        <a href="resources.html" aria-current="page">Resources</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="search search--header" data-search>
+          <div class="search__field">
+            <svg class="search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.5-3.5"></path>
+            </svg>
+            <label class="sr-only" for="search-header">Search tools, guides, and resources</label>
+            <input
+              id="search-header"
+              type="search"
+              placeholder="Search tools, guides, resources…"
+              autocomplete="off"
+              spellcheck="false"
+              aria-expanded="false"
+              aria-controls="search-header-results"
+              data-search-input
+            >
+          </div>
+          <div id="search-header-results" class="search-results" role="listbox" data-search-results></div>
+        </div>
+
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false">
+          <span aria-hidden="true" data-theme-icon>☾</span>
+        </button>
+
+        <button class="icon-btn nav-toggle" type="button" data-menu-toggle aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile" data-mobile-nav>
+      <div class="search search--mobile" data-search>
+        <div class="search__field">
+          <svg class="search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <label class="sr-only" for="search-mobile">Search tools, guides, and resources</label>
+          <input
+            id="search-mobile"
+            type="search"
+            placeholder="Search tools, guides, resources…"
+            autocomplete="off"
+            spellcheck="false"
+            aria-expanded="false"
+            aria-controls="search-mobile-results"
+            data-search-input
+          >
+        </div>
+        <div id="search-mobile-results" class="search-results" role="listbox" data-search-results></div>
+      </div>
+
+      <div class="mobile-nav__links">
+        <a href="index.html#tools">Tools</a>
+        <a href="index.html#guides">CS Guides</a>
+        <a href="resources.html#cheat-sheets">Cheat Sheets</a>
+        <a href="resources.html#roadmaps">Roadmaps</a>
+        <a href="resources.html" aria-current="page">Resources</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" class="site-main">
+    <div class="page-header">
+      <div class="container">
+        <span class="badge badge--accent">Resources</span>
+        <h1>Curated CS Resources</h1>
+        <p>Hand-picked books, courses, and developer tools — organized by subject and vetted for quality. No ads, no fluff, no SEO spam.</p>
+      </div>
+    </div>
+
+    <div class="container">
+      <!-- FTC / Amazon compliant Affiliate Disclosure -->
+      <div class="affiliate-disclosure" id="affiliate-disclosure">
+        <span aria-hidden="true">ℹ</span>
+        <p>
+          <strong>Affiliate disclosure:</strong> Some links in this directory are affiliate links.
+          If you buy through them we may earn a small commission at no extra cost to you — this
+          never influences which resources we recommend. See our
+          <a href="privacy.html#affiliate">full disclosure</a>.
+        </p>
+      </div>
+
+      <!-- Ad Slot: Leaderboard -->
+      <div class="ad-slot ad-hidden ad-slot--leaderboard" aria-hidden="true">
+        <span class="ad-slot__label">Ad</span>
+        <span>Ad slot — 728×90</span>
+      </div>
+
+      <!-- ================================================================== -->
+      <!-- CHEAT SHEETS                                                        -->
+      <!-- ================================================================== -->
+      <section id="cheat-sheets" class="resource-category">
+        <div class="resource-category__head">
+          <h2>Cheat Sheets</h2>
+          <span class="badge">Guides · Quick Reference</span>
+        </div>
+
+        <div class="grid grid--resources">
+          <article class="resource-card">
+            <div class="resource-card__media" aria-hidden="true">O()</div>
+            <div class="resource-card__body">
+              <h3 class="resource-card__title">Big-O Notation Cheat Sheet</h3>
+              <p class="resource-card__desc">Time and space complexity for the most common algorithms and data structures, with clear examples.</p>
+              <div class="resource-card__meta">
+                <span>Beginner</span>
+                <span>·</span>
+                <span>8 min read</span>
+              </div>
+              <a class="btn btn-primary btn-sm resource-card__cta" href="guide_template.html?guide=big_o_notation">Read guide →</a>
+            </div>
+          </article>
+
+          <article class="resource-card">
+            <div class="resource-card__media" aria-hidden="true">ds</div>
+            <div class="resource-card__body">
+              <h3 class="resource-card__title">Data Structures Cheat Sheet</h3>
+              <p class="resource-card__desc">Arrays, linked lists, hash tables, trees, graphs, and heaps explained with their trade-offs.</p>
+              <div class="resource-card__meta">
+                <span>Beginner</span>
+                <span>·</span>
+                <span>12 min read</span>
+              </div>
+              <a class="btn btn-primary btn-sm resource-card__cta" href="guide_template.html?guide=data_structures">Read guide →</a>
+            </div>
+          </article>
+
+          <article class="resource-card">
+            <div class="resource-card__media" aria-hidden="true">git</div>
+            <div class="resource-card__body">
+              <h3 class="resource-card__title">Git Commands Cheat Sheet</h3>
+              <p class="resource-card__desc">The Git commands you actually need, organized by workflow — from first commit to rebase.</p>
+              <div class="resource-card__meta">
+                <span>Beginner</span>
+                <span>·</span>
+                <span>10 min read</span>
+              </div>
+              <a class="btn btn-primary btn-sm resource-card__cta" href="guide_template.html?guide=git_cheatsheet">Read guide →</a>
+            </div>
+          </article>
+
+          <article class="resource-card">
+            <div class="resource-card__media" aria-hidden="true">http</div>
+            <div class="resource-card__body">
+              <h3 class="resource-card__title">HTTP Status Codes Cheat Sheet</h3>
+              <p class="resource-card__desc">Every HTTP response code you'll actually see in production, with real-world examples.</p>
+              <div class="resource-card__meta">
+                <span>Intermediate</span>
+                <span>·</span>
+                <span>7 min read</span>
+              </div>
+              <a class="btn btn-primary btn-sm resource-card__cta" href="guide_template.html?guide=http_status_codes">Read guide →</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Ad Slot: Leaderboard -->
+      <div class="ad-slot ad-hidden ad-slot--leaderboard" aria-hidden="true">
+        <span class="ad-slot__label">Ad</span>
+        <span>Ad slot — 728×90</span>
+      </div>
+
+      <!-- ================================================================== -->
+      <!-- ROADMAPS                                                            -->
+      <!-- ================================================================== -->
+      <section id="roadmaps" class="resource-category">
+        <div class="resource-category__head">
+          <h2>Roadmaps &amp; Learning Paths</h2>
+          <span class="badge">Curated Sequences</span>
+        </div>
+
+        <div class="grid grid--resources">
+          <article class="resource-card">
+            <div class="resource-card__media" aria-hidden="true">🧭</div>
+            <div class="resource-card__body">
+              <h3 class="resource-card__title">Frontend Developer Roadmap</h3>
+              <p class="resource-card__desc">From HTML &amp; CSS to modern frameworks — a step-by-step path for becoming a frontend developer.</p>
+              <div class="resource-card__meta">
+                <span>Beginner → Advanced</span>
+                <span>·</span>
+                <span>6–12 months</span>
+              </div>
+              <a
+                class="btn btn-primary btn-sm resource-card__cta"
+                href="https://roadmap.sh/frontend"
+                rel="nofollow sponsored noopener"
+                target="_blank"
+              >Open roadmap →</a>
+            </div>
+          </article>
+
+          <article class="resource-card">
+            <div class="resource-card__media" aria-hidden="true">🧭</div>
+            <div class="resource-card__body">
+              <h3 class="resource-card__title">Backend Developer Roadmap</h3>
+              <p class="resource-card__desc">APIs, databases, authentication, and deployment — everything you need for backend work.</p>
+              <div class="resource-card__meta">
+                <span>Beginner → Advanced</span>
+                <span>·</span>
+                <span>6–12 months</span>
+              </div>
+              <a
+                class="btn btn-primary btn-sm resource-card__cta"
+                href="https://roadmap.sh/backend"
+                rel="nofollow sponsored noopener"
+                target="_blank"
+              >Open roadmap →</a>
+            </div>
+          </article>
+
+          <article class="resource-card">
+            <div class="resource-card__media" aria-hidden="true">🧭</div>
+            <div class="resource-card__body">
+              <h3 class="resource-card__title">DevOps Roadmap</h3>
+              <p class="resource-card__desc">Linux, containers, CI/CD, and cloud — the practical path into DevOps engineering.</p>
+              <div class="resource-card__meta">
+                <span>Intermediate</span>
+                <span>·</span>
+                <span>6–9 months</span>
+              </div>
+              <a
+                class="btn btn-primary btn-sm resource-card__cta"
+                href="https://roadmap.sh/devops"
+                rel="nofollow sponsored noopener"
+                target="_blank"
+              >Open roadmap →</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- BOOKS                                                               -->
+      <!-- ================================================================== -->
+      <section id="books" class="resource-category">
+        <div class="resource-category__head">
+          <h2>Books</h2>
+          <span class="badge">Deep Reading</span>
+        </div>
+
+        <div class="grid grid--resources">
+          <article class="resource-card">
+            <div class="resource-card__media" aria-hidden="true">📘</div>
+            <div class="resource-card__body">
+              <h3 class="resource-card__title">Cracking the Coding Interview (6th Edition)</h3>
+              <p class="resource-card__desc">The classic interview-prep book — 189 questions with worked solutions and Big-O analysis.</p>
+              <div class="resource-card__meta">
+                <span>Book</span>
+                <span>·</span>
+                <span>708 pages</span>
+              </div>
+              <a
+                class="btn btn-primary btn-sm resource-card__cta"
+                href="https://www.amazon.com/dp/0984782850"
+                rel="nofollow sponsored noopener"
+                target="_blank"
+              >View on Amazon →</a>
+            </div>
+          </article>
+
+          <article class="resource-card">
+            <div class="resource-card__media" aria-hidden="true">📗</div>
+            <div class="resource-card__body">
+              <h3 class="resource-card__title">Grokking Algorithms</h3>
+              <p class="resource-card__desc">A beautifully illustrated introduction to algorithms for readers who want intuition before proofs.</p>
+              <div class="resource-card__meta">
+                <span>Book</span>
+                <span>·</span>
+                <span>288 pages</span>
+              </div>
+              <a
+                class="btn btn-primary btn-sm resource-card__cta"
+                href="https://www.amazon.com/dp/1617292230"
+                rel="nofollow sponsored noopener"
+                target="_blank"
+              >View on Amazon →</a>
+            </div>
+          </article>
+
+          <article class="resource-card">
+            <div class="resource-card__media" aria-hidden="true">📕</div>
+            <div class="resource-card__body">
+              <h3 class="resource-card__title">Eloquent JavaScript (4th Edition)</h3>
+              <p class="resource-card__desc">A modern introduction to JavaScript and programming fundamentals — freely available online.</p>
+              <div class="resource-card__meta">
+                <span>Book</span>
+                <span>·</span>
+                <span>Free online</span>
+              </div>
+              <a
+                class="btn btn-primary btn-sm resource-card__cta"
+                href="https://eloquentjavascript.net/"
+                rel="nofollow sponsored noopener"
+                target="_blank"
+              >Read online →</a>
+            </div>
+          </article>
+
+          <article class="resource-card">
+            <div class="resource-card__media" aria-hidden="true">📙</div>
+            <div class="resource-card__body">
+              <h3 class="resource-card__title">Designing Data-Intensive Applications</h3>
+              <p class="resource-card__desc">The definitive guide to distributed systems, storage engines, and reliable software architecture.</p>
+              <div class="resource-card__meta">
+                <span>Book</span>
+                <span>·</span>
+                <span>616 pages</span>
+              </div>
+              <a
+                class="btn btn-primary btn-sm resource-card__cta"
+                href="https://www.amazon.com/dp/1449373321"
+                rel="nofollow sponsored noopener"
+                target="_blank"
+              >View on Amazon →</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Ad Slot: Leaderboard -->
+      <div class="ad-slot ad-hidden ad-slot--leaderboard" aria-hidden="true">
+        <span class="ad-slot__label">Ad</span>
+        <span>Ad slot — 728×90</span>
+      </div>
+
+      <!-- ================================================================== -->
+      <!-- COURSES                                                             -->
+      <!-- ================================================================== -->
+      <section id="courses" class="resource-category">
+        <div class="resource-category__head">
+          <h2>Courses</h2>
+          <span class="badge">Video &amp; Interactive</span>
+        </div>
+
+        <div class="grid grid--resources">
+          <article class="resource-card">
+            <div class="resource-card__media" aria-hidden="true">🎓</div>
+            <div class="resource-card__body">
+              <h3 class="resource-card__title">CS50 — Harvard University</h3>
+              <p class="resource-card__desc">Harvard's legendary introduction to computer science — free to audit on edX.</p>
+              <div class="resource-card__meta">
+                <span>Course</span>
+                <span>·</span>
+                <span>Free to audit</span>
+              </div>
+              <a
+                class="btn btn-primary btn-sm resource-card__cta"
+                href="https://cs50.harvard.edu/x/"
+                rel="nofollow sponsored noopener"
+                target="_blank"
+              >Open course →</a>
+            </div>
+          </article>
+
+          <article class="resource-card">
+            <div class="resource-card__media" aria-hidden="true">🎓</div>
+            <div class="resource-card__body">
+              <h3 class="resource-card__title">Algorithms, Part I — Princeton (Coursera)</h3>
+              <p class="resource-card__desc">A rigorous, hands-on course covering sorting, searching, and complexity analysis.</p>
+              <div class="resource-card__meta">
+                <span>Course</span>
+                <span>·</span>
+                <span>Free to audit</span>
+              </div>
+              <a
+                class="btn btn-primary btn-sm resource-card__cta"
+                href="https://www.coursera.org/learn/algorithms-part1"
+                rel="nofollow sponsored noopener"
+                target="_blank"
+              >View on Coursera →</a>
+            </div>
+          </article>
+
+          <article class="resource-card">
+            <div class="resource-card__media" aria-hidden="true">🎓</div>
+            <div class="resource-card__body">
+              <h3 class="resource-card__title">The Complete Web Developer Bootcamp</h3>
+              <p class="resource-card__desc">A comprehensive Udemy course covering HTML, CSS, JavaScript, Node, and more.</p>
+              <div class="resource-card__meta">
+                <span>Course</span>
+                <span>·</span>
+                <span>60+ hours</span>
+              </div>
+              <a
+                class="btn btn-primary btn-sm resource-card__cta"
+                href="https://www.udemy.com/course/the-complete-web-development-bootcamp/"
+                rel="nofollow sponsored noopener"
+                target="_blank"
+              >View on Udemy →</a>
+            </div>
+          </article>
+
+          <article class="resource-card">
+            <div class="resource-card__media" aria-hidden="true">🎓</div>
+            <div class="resource-card__body">
+              <h3 class="resource-card__title">freeCodeCamp — Responsive Web Design</h3>
+              <p class="resource-card__desc">A project-based certification covering HTML, CSS, and responsive design fundamentals.</p>
+              <div class="resource-card__meta">
+                <span>Course</span>
+                <span>·</span>
+                <span>Free</span>
+              </div>
+              <a
+                class="btn btn-primary btn-sm resource-card__cta"
+                href="https://www.freecodecamp.org/learn/2022/responsive-web-design/"
+                rel="nofollow sponsored noopener"
+                target="_blank"
+              >Open freeCodeCamp →</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Ad Slot: Leaderboard -->
+      <div class="ad-slot ad-hidden ad-slot--leaderboard" aria-hidden="true">
+        <span class="ad-slot__label">Ad</span>
+        <span>Ad slot — 728×90</span>
+      </div>
+
+      <!-- ================================================================== -->
+      <!-- DEV TOOLS                                                           -->
+      <!-- ================================================================== -->
+      <section id="dev-tools" class="resource-category">
+        <div class="resource-category__head">
+          <h2>Developer Tools</h2>
+          <span class="badge">Productivity</span>
+        </div>
+
+        <div class="grid grid--resources">
+          <article class="resource-card">
+            <div class="resource-card__media" aria-hidden="true">🧰</div>
+            <div class="resource-card__body">
+              <h3 class="resource-card__title">VS Code</h3>
+              <p class="resource-card__desc">The free, extensible code editor that has become the industry standard for web development.</p>
+              <div class="resource-card__meta">
+                <span>Editor</span>
+                <span>·</span>
+                <span>Free</span>
+              </div>
+              <a
+                class="btn btn-primary btn-sm resource-card__cta"
+                href="https://code.visualstudio.com/"
+                rel="nofollow sponsored noopener"
+                target="_blank"
+              >Open VS Code →</a>
+            </div>
+          </article>
+
+          <article class="resource-card">
+            <div class="resource-card__media" aria-hidden="true">🧰</div>
+            <div class="resource-card__body">
+              <h3 class="resource-card__title">Postman</h3>
+              <p class="resource-card__desc">An intuitive API client for testing, documenting, and sharing HTTP requests.</p>
+              <div class="resource-card__meta">
+                <span>API</span>
+                <span>·</span>
+                <span>Free tier</span>
+              </div>
+              <a
+                class="btn btn-primary btn-sm resource-card__cta"
+                href="https://www.postman.com/"
+                rel="nofollow sponsored noopener"
+                target="_blank"
+              >Open Postman →</a>
+            </div>
+          </article>
+
+          <article class="resource-card">
+            <div class="resource-card__media" aria-hidden="true">🧰</div>
+            <div class="resource-card__body">
+              <h3 class="resource-card__title">Docker Desktop</h3>
+              <p class="resource-card__desc">Containerize your applications and ship them reliably across environments.</p>
+              <div class="resource-card__meta">
+                <span>Containers</span>
+                <span>·</span>
+                <span>Free for personal use</span>
+              </div>
+              <a
+                class="btn btn-primary btn-sm resource-card__cta"
+                href="https://www.docker.com/products/docker-desktop/"
+                rel="nofollow sponsored noopener"
+                target="_blank"
+              >Open Docker →</a>
+            </div>
+          </article>
+
+          <article class="resource-card">
+            <div class="resource-card__media" aria-hidden="true">🧰</div>
+            <div class="resource-card__body">
+              <h3 class="resource-card__title">Cloudflare Pages</h3>
+              <p class="resource-card__desc">Deploy static sites globally with zero-config builds, atomic deploys, and generous free bandwidth.</p>
+              <div class="resource-card__meta">
+                <span>Hosting</span>
+                <span>·</span>
+                <span>Free tier</span>
+              </div>
+              <a
+                class="btn btn-primary btn-sm resource-card__cta"
+                href="https://pages.cloudflare.com/"
+                rel="nofollow sponsored noopener"
+                target="_blank"
+              >Open Cloudflare →</a>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h3>Platform</h3>
+          <ul>
+            <li><a href="index.html#tools">Tools</a></li>
+            <li><a href="index.html#guides">CS Guides</a></li>
+            <li><a href="resources.html">Resources</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Learn</h3>
+          <ul>
+            <li><a href="guide_template.html?guide=big_o_notation">Big-O Cheat Sheet</a></li>
+            <li><a href="guide_template.html?guide=data_structures">Data Structures</a></li>
+            <li><a href="guide_template.html?guide=git_cheatsheet">Git Commands</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Company</h3>
+          <ul>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+            <li><a href="terms.html">Terms</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Legal</h3>
+          <ul>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms of Use</a></li>
+            <li><a href="privacy.html#cookies">Cookie Notice</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2025</span> CS Dev Platform. All rights reserved.</span>
+        <span>Built with pure HTML, CSS, and JavaScript.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+  <script>
+    (function () {
+      var yearEl = document.getElementById('year');
+      if (yearEl) yearEl.textContent = new Date().getFullYear();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# robots.txt — CS Dev Platform
+# https://csdevplatform.com/robots.txt
+
+User-agent: *
+Allow: /
+
+# Explicitly welcome major search engines
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+User-agent: Slurp
+Allow: /
+
+# Sitemap location
+Sitemap: https://csdevplatform.com/sitemap.xml

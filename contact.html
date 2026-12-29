@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact — CS Dev Platform</title>
+  <meta name="description" content="Contact CS Dev Platform. Send feedback, report bugs, or suggest resources by email.">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://csdevplatform.com/contact.html">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('csdev.theme');
+        if (t === 'dark' || t === 'light') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" role="banner">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="CS Dev Platform home">
+        <span class="brand__mark" aria-hidden="true">CS</span>
+        <span>CS Dev Platform</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="index.html#tools">Tools</a>
+        <a href="index.html#guides">CS Guides</a>
+        <a href="resources.html#cheat-sheets">Cheat Sheets</a>
+        <a href="resources.html#roadmaps">Roadmaps</a>
+        <a href="resources.html">Resources</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="search search--header" data-search>
+          <div class="search__field">
+            <svg class="search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.5-3.5"></path>
+            </svg>
+            <label class="sr-only" for="search-header">Search tools, guides, and resources</label>
+            <input
+              id="search-header"
+              type="search"
+              placeholder="Search tools, guides, resources…"
+              autocomplete="off"
+              spellcheck="false"
+              aria-expanded="false"
+              aria-controls="search-header-results"
+              data-search-input
+            >
+          </div>
+          <div id="search-header-results" class="search-results" role="listbox" data-search-results></div>
+        </div>
+
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false">
+          <span aria-hidden="true" data-theme-icon>☾</span>
+        </button>
+
+        <button class="icon-btn nav-toggle" type="button" data-menu-toggle aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile" data-mobile-nav>
+      <div class="search search--mobile" data-search>
+        <div class="search__field">
+          <svg class="search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <label class="sr-only" for="search-mobile">Search tools, guides, and resources</label>
+          <input
+            id="search-mobile"
+            type="search"
+            placeholder="Search tools, guides, resources…"
+            autocomplete="off"
+            spellcheck="false"
+            aria-expanded="false"
+            aria-controls="search-mobile-results"
+            data-search-input
+          >
+        </div>
+        <div id="search-mobile-results" class="search-results" role="listbox" data-search-results></div>
+      </div>
+
+      <div class="mobile-nav__links">
+        <a href="index.html#tools">Tools</a>
+        <a href="index.html#guides">CS Guides</a>
+        <a href="resources.html#cheat-sheets">Cheat Sheets</a>
+        <a href="resources.html#roadmaps">Roadmaps</a>
+        <a href="resources.html">Resources</a>
+        <a href="about.html">About</a>
+        <a href="contact.html" aria-current="page">Contact</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" class="site-main">
+    <div class="page-header">
+      <div class="container">
+        <span class="badge badge--accent">Contact</span>
+        <h1>Get in touch</h1>
+        <p>Questions, feedback, or a bug to report? Send us an email — we read everything.</p>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="guide-layout">
+        <article class="prose">
+          <h2 id="email">Email</h2>
+          <p>
+            The fastest way to reach us is by email:
+          </p>
+          <p style="font-size: 1.25rem; font-family: var(--font-mono);">
+            <a href="mailto:contact@csdevplatform.com">contact@csdevplatform.com</a>
+          </p>
+          <p>
+            We aim to reply to every message within 3–5 business days.
+          </p>
+
+          <h2 id="reasons">What to contact us about</h2>
+          <ul>
+            <li><strong>Bug reports</strong> — a tool isn't working as expected, or a guide contains a factual error. Please include the page URL and, if possible, a description of the steps to reproduce.</li>
+            <li><strong>Feature requests</strong> — a tool or guide you would like to see on the site.</li>
+            <li><strong>Resource suggestions</strong> — a book, course, or tool you think belongs in our <a href="resources.html">resources directory</a>.</li>
+            <li><strong>Affiliate partnerships</strong> — if you operate a course platform, book publisher, or developer tool and are interested in being featured.</li>
+            <li><strong>Advertising</strong> — if you are interested in advertising on CS Dev Platform.</li>
+            <li><strong>Privacy and legal</strong> — anything related to our <a href="privacy.html">Privacy Policy</a> or <a href="terms.html">Terms of Service</a>.</li>
+          </ul>
+
+          <h2 id="why-no-form">Why is there no contact form?</h2>
+          <p>
+            CS Dev Platform is a pure-frontend site. We have no backend servers, no databases, and
+            no form-processing infrastructure. Every feature runs entirely in your browser. A
+            contact form would require a backend — so instead, we give you a direct email address.
+          </p>
+          <p>
+            This also means we collect zero data from this page. Nothing you type here is sent
+            anywhere. When you email us, your message goes directly from your email client to
+            ours.
+          </p>
+
+          <h2 id="response-times">Response times</h2>
+          <p>
+            CS Dev Platform is a small independent project maintained by a tiny team. We read
+            every email, but we cannot always respond immediately. We prioritize bug reports and
+            security issues; general feedback may take a bit longer.
+          </p>
+
+          <h2 id="other-channels">Other channels</h2>
+          <p>
+            For now, email is the only official contact channel. We do not operate social media
+            accounts or a community forum, and we do not accept unsolicited calls. If we add
+            other channels in the future, we will list them on this page.
+          </p>
+        </article>
+
+        <aside class="guide-sidebar" aria-label="Sidebar">
+          <nav class="toc" aria-label="Table of contents">
+            <h2 class="toc__title">On this page</h2>
+            <ul>
+              <li><a href="#email">Email</a></li>
+              <li><a href="#reasons">What to contact us about</a></li>
+              <li><a href="#why-no-form">Why no contact form?</a></li>
+              <li><a href="#response-times">Response times</a></li>
+              <li><a href="#other-channels">Other channels</a></li>
+            </ul>
+          </nav>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h3>Platform</h3>
+          <ul>
+            <li><a href="index.html#tools">Tools</a></li>
+            <li><a href="index.html#guides">CS Guides</a></li>
+            <li><a href="resources.html">Resources</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Learn</h3>
+          <ul>
+            <li><a href="guide_template.html?guide=big_o_notation">Big-O Cheat Sheet</a></li>
+            <li><a href="guide_template.html?guide=data_structures">Data Structures</a></li>
+            <li><a href="guide_template.html?guide=git_cheatsheet">Git Commands</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Company</h3>
+          <ul>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+            <li><a href="terms.html">Terms</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Legal</h3>
+          <ul>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms of Use</a></li>
+            <li><a href="privacy.html#cookies">Cookie Notice</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2025</span> CS Dev Platform. All rights reserved.</span>
+        <span>Built with pure HTML, CSS, and JavaScript.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+  <script>
+    (function () {
+      var yearEl = document.getElementById('year');
+      if (yearEl) yearEl.textContent = new Date().getFullYear();
+    })();
+  </script>
+</body>
+</html>

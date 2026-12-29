@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JSON Formatter &amp; Validator — CS Dev Platform</title>
+  <meta name="description" content="Free browser-based JSON formatter and validator. Beautify, validate, and minify JSON instantly — no uploads, no signup, pure client-side.">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://csdevplatform.com/tool_template.html">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('csdev.theme');
+        if (t === 'dark' || t === 'light') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" role="banner">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="CS Dev Platform home">
+        <span class="brand__mark" aria-hidden="true">CS</span>
+        <span>CS Dev Platform</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="index.html#tools">Tools</a>
+        <a href="index.html#guides">CS Guides</a>
+        <a href="resources.html#cheat-sheets">Cheat Sheets</a>
+        <a href="resources.html#roadmaps">Roadmaps</a>
+        <a href="resources.html">Resources</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="search search--header" data-search>
+          <div class="search__field">
+            <svg class="search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.5-3.5"></path>
+            </svg>
+            <label class="sr-only" for="search-header">Search tools, guides, and resources</label>
+            <input
+              id="search-header"
+              type="search"
+              placeholder="Search tools, guides, resources…"
+              autocomplete="off"
+              spellcheck="false"
+              aria-expanded="false"
+              aria-controls="search-header-results"
+              data-search-input
+            >
+          </div>
+          <div id="search-header-results" class="search-results" role="listbox" data-search-results></div>
+        </div>
+
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false">
+          <span aria-hidden="true" data-theme-icon>☾</span>
+        </button>
+
+        <button class="icon-btn nav-toggle" type="button" data-menu-toggle aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile" data-mobile-nav>
+      <div class="search search--mobile" data-search>
+        <div class="search__field">
+          <svg class="search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <label class="sr-only" for="search-mobile">Search tools, guides, and resources</label>
+          <input
+            id="search-mobile"
+            type="search"
+            placeholder="Search tools, guides, resources…"
+            autocomplete="off"
+            spellcheck="false"
+            aria-expanded="false"
+            aria-controls="search-mobile-results"
+            data-search-input
+          >
+        </div>
+        <div id="search-mobile-results" class="search-results" role="listbox" data-search-results></div>
+      </div>
+
+      <div class="mobile-nav__links">
+        <a href="index.html#tools">Tools</a>
+        <a href="index.html#guides">CS Guides</a>
+        <a href="resources.html#cheat-sheets">Cheat Sheets</a>
+        <a href="resources.html#roadmaps">Roadmaps</a>
+        <a href="resources.html">Resources</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" class="site-main">
+    <div class="page-header">
+      <div class="container">
+        <span class="badge badge--accent">Developer Tool</span>
+        <h1>JSON Formatter &amp; Validator</h1>
+        <p>Beautify, validate, and minify JSON payloads instantly — right in your browser. Nothing is uploaded, nothing is stored, and nothing leaves your tab.</p>
+      </div>
+    </div>
+
+    <div class="container">
+      <!-- Ad Slot: Leaderboard (hidden until activated) -->
+      <div class="ad-slot ad-hidden ad-slot--leaderboard" aria-hidden="true">
+        <span class="ad-slot__label">Ad</span>
+        <span>Ad slot — 728×90</span>
+      </div>
+
+      <!-- INPUT / OUTPUT -->
+      <div class="tool-layout">
+        <section class="tool-panel" aria-labelledby="tool_input_heading">
+          <div class="tool-panel__header">
+            <h2 class="tool-panel__title" id="tool_input_heading">Input</h2>
+            <div class="tool-actions">
+              <button class="btn btn-ghost btn-sm" type="button" data-clear="#tool_input">Clear</button>
+            </div>
+          </div>
+          <div class="tool-panel__body">
+            <label class="sr-only" for="tool_input">JSON input</label>
+            <textarea
+              id="tool_input"
+              class="tool-textarea"
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+              placeholder='{"name":"CS Dev Platform","features":["tools","guides","resources"],"free":true}'
+            ></textarea>
+          </div>
+        </section>
+
+        <section class="tool-panel" aria-labelledby="tool_output_heading">
+          <div class="tool-panel__header">
+            <h2 class="tool-panel__title" id="tool_output_heading">Output</h2>
+            <div class="tool-actions">
+              <button
+                class="btn btn-ghost btn-sm"
+                type="button"
+                data-copy="#tool_output"
+                data-copied-label="Copied!"
+              >
+                <span data-copy-label>Copy</span>
+              </button>
+            </div>
+          </div>
+          <div class="tool-panel__body">
+            <div class="tool-output" id="tool_output" aria-live="polite" role="status"></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="tool-toolbar">
+        <button class="btn btn-primary" type="button" id="btn_format">Format JSON</button>
+        <button class="btn btn-secondary" type="button" id="btn_minify">Minify</button>
+        <button class="btn btn-secondary" type="button" id="btn_validate">Validate</button>
+      </div>
+
+      <!-- Safety-spaced ad slot (≥ 30px from interactive controls via `.tool-toolbar + .ad-slot`) -->
+      <div class="ad-slot ad-hidden ad-slot--leaderboard" aria-hidden="true">
+        <span class="ad-slot__label">Ad</span>
+        <span>Ad slot — 728×90</span>
+      </div>
+
+      <!-- SEO explanation section -->
+      <section class="section">
+        <div class="prose">
+          <h2>About the JSON Formatter</h2>
+          <p>
+            The JSON Formatter is a free, browser-based utility that beautifies, validates, and minifies
+            JSON payloads. It runs entirely in your browser using the native <code>JSON.parse</code> and
+            <code>JSON.stringify</code> APIs — no upload, no server, no signup, and no tracking.
+          </p>
+
+          <h3>How to use it</h3>
+          <ol>
+            <li>Paste your JSON into the <strong>Input</strong> panel.</li>
+            <li>Click <strong>Format JSON</strong> to pretty-print with two-space indentation.</li>
+            <li>Click <strong>Minify</strong> to strip all whitespace for a compact payload.</li>
+            <li>Click <strong>Validate</strong> to confirm the payload is syntactically valid.</li>
+            <li>Use <strong>Copy</strong> on the output panel to copy the result to your clipboard.</li>
+          </ol>
+
+          <h3>Why validate JSON?</h3>
+          <p>
+            A single stray comma or unescaped quote can silently break an API request, a config file,
+            or a build pipeline. Validating JSON before shipping it catches these errors early — before
+            they surface as cryptic runtime failures in production. This tool uses the same parser
+            your JavaScript runtime uses, so a pass here means it will pass everywhere.
+          </p>
+
+          <h3>Is my data safe?</h3>
+          <p>
+            Yes. The JSON Formatter is a <strong>pure client-side</strong> tool. Your input never
+            leaves your browser tab, is never sent to a server, and is never logged. You can even
+            disable your network connection and the tool will keep working.
+          </p>
+
+          <h3>Frequently asked questions</h3>
+
+          <h4>Is there a size limit?</h4>
+          <p>
+            There is no hard size limit. Multi-megabyte payloads work fine, though very large files
+            (tens of megabytes) may take a moment to parse on lower-powered devices.
+          </p>
+
+          <h4>Does it preserve key order?</h4>
+          <p>
+            Yes. The formatter preserves the original key order of every object. (JavaScript engines
+            follow insertion order for non-integer string keys, which covers almost every real-world
+            JSON payload.)
+          </p>
+
+          <h4>Can I use it offline?</h4>
+          <p>
+            Yes. The entire tool is a static HTML page with vanilla JavaScript. Once loaded, it works
+            offline with no network requests.
+          </p>
+
+          <h4>Does it support JSON5 or comments?</h4>
+          <p>
+            No. This tool validates against the strict JSON specification (RFC 8259). Trailing commas
+            and comments are not valid JSON and will be reported as errors.
+          </p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h3>Platform</h3>
+          <ul>
+            <li><a href="index.html#tools">Tools</a></li>
+            <li><a href="index.html#guides">CS Guides</a></li>
+            <li><a href="resources.html">Resources</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Learn</h3>
+          <ul>
+            <li><a href="guide_template.html?guide=big_o_notation">Big-O Cheat Sheet</a></li>
+            <li><a href="guide_template.html?guide=data_structures">Data Structures</a></li>
+            <li><a href="guide_template.html?guide=git_cheatsheet">Git Commands</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Company</h3>
+          <ul>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+            <li><a href="terms.html">Terms</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Legal</h3>
+          <ul>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms of Use</a></li>
+            <li><a href="privacy.html#cookies">Cookie Notice</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2025</span> CS Dev Platform. All rights reserved.</span>
+        <span>Built with pure HTML, CSS, and JavaScript.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+  <script>
+    (function () {
+      var yearEl = document.getElementById('year');
+      if (yearEl) yearEl.textContent = new Date().getFullYear();
+    })();
+
+    (function () {
+      'use strict';
+
+      var input = document.getElementById('tool_input');
+      var output = document.getElementById('tool_output');
+      var formatBtn = document.getElementById('btn_format');
+      var minifyBtn = document.getElementById('btn_minify');
+      var validateBtn = document.getElementById('btn_validate');
+
+      if (!input || !output) return;
+
+      function setOutput(text) {
+        output.textContent = text;
+      }
+
+      function parseInput() {
+        var raw = input.value.trim();
+        if (!raw) {
+          return { ok: false, error: 'Enter some JSON in the input panel first.' };
+        }
+        try {
+          return { ok: true, data: JSON.parse(raw) };
+        } catch (err) {
+          return { ok: false, error: err.message };
+        }
+      }
+
+      if (formatBtn) {
+        formatBtn.addEventListener('click', function () {
+          var result = parseInput();
+          if (!result.ok) {
+            setOutput('Invalid JSON: ' + result.error);
+            return;
+          }
+          setOutput(JSON.stringify(result.data, null, 2));
+        });
+      }
+
+      if (minifyBtn) {
+        minifyBtn.addEventListener('click', function () {
+          var result = parseInput();
+          if (!result.ok) {
+            setOutput('Invalid JSON: ' + result.error);
+            return;
+          }
+          setOutput(JSON.stringify(result.data));
+        });
+      }
+
+      if (validateBtn) {
+        validateBtn.addEventListener('click', function () {
+          var result = parseInput();
+          if (!result.ok) {
+            setOutput('Invalid JSON: ' + result.error);
+            return;
+          }
+          var data = result.data;
+          var summary;
+          if (Array.isArray(data)) {
+            summary = 'Valid JSON — array with ' + data.length + ' item' + (data.length === 1 ? '' : 's') + '.';
+          } else if (data && typeof data === 'object') {
+            var keys = Object.keys(data).length;
+            summary = 'Valid JSON — object with ' + keys + ' top-level key' + (keys === 1 ? '' : 's') + '.';
+          } else {
+            summary = 'Valid JSON — primitive value (' + typeof data + ').';
+          }
+          setOutput(summary);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
