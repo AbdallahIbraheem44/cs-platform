@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Developer Tools Directory — CS Dev Platform</title>
+  <meta name="description" content="All 8 hand-built browser-based developer tools — JSON formatter, Base64 encoder, regex tester, UUID generator, hash generator, timestamp converter, URL encoder, and JWT decoder.">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Developer Tools Directory — CS Dev Platform">
+  <meta property="og:description" content="All 8 hand-built browser-based developer tools. Zero signup, zero tracking, pure client-side.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://csdevplatform.com/tools.html">
+  <link rel="canonical" href="https://csdevplatform.com/tools.html">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('csdev.theme');
+        if (t === 'dark' || t === 'light') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" role="banner">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="CS Dev Platform home">
+        <span class="brand__mark" aria-hidden="true">CS</span>
+        <span>CS Dev Platform</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="tools.html" aria-current="page">Tools</a>
+        <a href="guides.html">CS Guides</a>
+        <a href="resources.html#cheat-sheets">Cheat Sheets</a>
+        <a href="resources.html#roadmaps">Roadmaps</a>
+        <a href="resources.html">Resources</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="search search--header" data-search>
+          <div class="search__field">
+            <svg class="search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.5-3.5"></path>
+            </svg>
+            <label class="sr-only" for="search-header">Search tools, guides, and resources</label>
+            <input
+              id="search-header"
+              type="search"
+              placeholder="Search tools, guides, resources…"
+              autocomplete="off"
+              spellcheck="false"
+              aria-expanded="false"
+              aria-controls="search-header-results"
+              data-search-input
+            >
+          </div>
+          <div id="search-header-results" class="search-results" role="listbox" data-search-results></div>
+        </div>
+
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false">
+          <span aria-hidden="true" data-theme-icon>☾</span>
+        </button>
+
+        <button class="icon-btn nav-toggle" type="button" data-menu-toggle aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile" data-mobile-nav>
+      <div class="search search--mobile" data-search>
+        <div class="search__field">
+          <svg class="search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <label class="sr-only" for="search-mobile">Search tools, guides, and resources</label>
+          <input
+            id="search-mobile"
+            type="search"
+            placeholder="Search tools, guides, resources…"
+            autocomplete="off"
+            spellcheck="false"
+            aria-expanded="false"
+            aria-controls="search-mobile-results"
+            data-search-input
+          >
+        </div>
+        <div id="search-mobile-results" class="search-results" role="listbox" data-search-results></div>
+      </div>
+
+      <div class="mobile-nav__links">
+        <a href="tools.html" aria-current="page">Tools</a>
+        <a href="guides.html">CS Guides</a>
+        <a href="resources.html#cheat-sheets">Cheat Sheets</a>
+        <a href="resources.html#roadmaps">Roadmaps</a>
+        <a href="resources.html">Resources</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" class="site-main">
+    <div class="page-header">
+      <div class="container">
+        <span class="badge badge--accent">Directory</span>
+        <h1>Developer Tools</h1>
+        <p>Eight hand-built, browser-based utilities for the small tasks you run dozens of times a day. Every tool is 100% client-side — nothing is uploaded, nothing is logged, nothing is stored.</p>
+      </div>
+    </div>
+
+    <div class="container">
+      <!-- Ad Slot: Leaderboard (hidden until activated — zero CLS) -->
+      <div class="ad-slot ad-hidden ad-slot--leaderboard" aria-hidden="true">
+        <span class="ad-slot__label">Ad</span>
+        <span>Ad slot — 728×90</span>
+      </div>
+
+      <section class="section section--tight">
+        <div class="section-head">
+          <div>
+            <h2>All Tools</h2>
+            <p>Filter by category to find the right tool for the job.</p>
+          </div>
+          <span class="badge" id="tool-count">8 tools</span>
+        </div>
+
+        <div class="cluster mb-lg" role="tablist" aria-label="Filter tools by category" id="tool-filter-tabs">
+          <button class="btn btn-primary btn-sm" type="button" role="tab" data-filter="all" aria-selected="true">All</button>
+          <button class="btn btn-secondary btn-sm" type="button" role="tab" data-filter="formatting" aria-selected="false">Formatting &amp; Data</button>
+          <button class="btn btn-secondary btn-sm" type="button" role="tab" data-filter="encoding" aria-selected="false">Encoding &amp; Security</button>
+          <button class="btn btn-secondary btn-sm" type="button" role="tab" data-filter="text-time" aria-selected="false">Text &amp; Time</button>
+        </div>
+
+        <div class="grid grid--tools" id="tools-grid">
+          <a class="card" href="tool_template.html?tool=json_formatter" data-tags="formatting">
+            <span class="card__icon" aria-hidden="true">{ }</span>
+            <span class="card__title">JSON Formatter</span>
+            <span class="card__desc">Beautify, validate, and minify JSON instantly with configurable indentation.</span>
+            <span class="card__meta">Format · Validate · Minify</span>
+          </a>
+
+          <a class="card" href="tool_template.html?tool=base64" data-tags="formatting">
+            <span class="card__icon" aria-hidden="true">b64</span>
+            <span class="card__title">Base64 Encoder / Decoder</span>
+            <span class="card__desc">Encode and decode Base64 strings with full UTF-8 support in both directions.</span>
+            <span class="card__meta">Encode · Decode · UTF-8</span>
+          </a>
+
+          <a class="card" href="tool_template.html?tool=hash_generator" data-tags="encoding">
+            <span class="card__icon" aria-hidden="true">#</span>
+            <span class="card__title">SHA-256 Hash Generator</span>
+            <span class="card__desc">Compute SHA-256 and SHA-1 digests using the browser's built-in Web Crypto API.</span>
+            <span class="card__meta">SHA-256 · SHA-1 · Web Crypto</span>
+          </a>
+
+          <a class="card" href="tool_template.html?tool=url_encoder" data-tags="encoding">
+            <span class="card__icon" aria-hidden="true">url</span>
+            <span class="card__title">URL Encoder / Decoder</span>
+            <span class="card__desc">Encode and decode URI components safely for query strings, paths, and redirects.</span>
+            <span class="card__meta">Encode · Decode · URI</span>
+          </a>
+
+          <a class="card" href="tool_template.html?tool=jwt_decoder" data-tags="encoding">
+            <span class="card__icon" aria-hidden="true">jwt</span>
+            <span class="card__title">JWT Decoder</span>
+            <span class="card__desc">Decode JSON Web Token headers and payloads locally and check expiration status.</span>
+            <span class="card__meta">Decode · Header · Payload</span>
+          </a>
+
+          <a class="card" href="tool_template.html?tool=regex_tester" data-tags="text-time">
+            <span class="card__icon" aria-hidden="true">.*</span>
+            <span class="card__title">Regex Tester</span>
+            <span class="card__desc">Test JavaScript regular expressions with live highlighting, match counts, and match groups.</span>
+            <span class="card__meta">Match · Flags · Groups</span>
+          </a>
+
+          <a class="card" href="tool_template.html?tool=uuid_generator" data-tags="text-time">
+            <span class="card__icon" aria-hidden="true">uuid</span>
+            <span class="card__title">UUID Generator</span>
+            <span class="card__desc">Generate cryptographically random v4 UUIDs in bulk with a single click.</span>
+            <span class="card__meta">v4 · Bulk · Copy</span>
+          </a>
+
+          <a class="card" href="tool_template.html?tool=timestamp_converter" data-tags="text-time">
+            <span class="card__icon" aria-hidden="true">ts</span>
+            <span class="card__title">Unix Timestamp Converter</span>
+            <span class="card__desc">Convert Unix timestamps to ISO, UTC, and local dates — and back, with millisecond precision.</span>
+            <span class="card__meta">Unix · ISO · Local</span>
+          </a>
+        </div>
+
+        <p class="hide" id="tools-empty" role="status">No tools match this category.</p>
+      </section>
+
+      <!-- Ad Slot: Leaderboard -->
+      <div class="ad-slot ad-hidden ad-slot--leaderboard" aria-hidden="true">
+        <span class="ad-slot__label">Ad</span>
+        <span>Ad slot — 728×90</span>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h3>Platform</h3>
+          <ul>
+            <li><a href="tools.html">Tools</a></li>
+            <li><a href="guides.html">CS Guides</a></li>
+            <li><a href="resources.html">Resources</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Learn</h3>
+          <ul>
+            <li><a href="guide_template.html?guide=big_o_notation">Big-O Cheat Sheet</a></li>
+            <li><a href="guide_template.html?guide=data_structures">Data Structures</a></li>
+            <li><a href="guide_template.html?guide=git_cheatsheet">Git Commands</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Company</h3>
+          <ul>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+            <li><a href="terms.html">Terms</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Legal</h3>
+          <ul>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms of Use</a></li>
+            <li><a href="privacy.html#cookies">Cookie Notice</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2025</span> CS Dev Platform. All rights reserved.</span>
+        <span>Built with pure HTML, CSS, and JavaScript.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+  <script>
+    (function () {
+      'use strict';
+
+      function init() {
+        var yearEl = document.getElementById('year');
+        if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+        var tabsRoot = document.getElementById('tool-filter-tabs');
+        var grid = document.getElementById('tools-grid');
+        var emptyMsg = document.getElementById('tools-empty');
+        var countEl = document.getElementById('tool-count');
+
+        if (!tabsRoot || !grid) return;
+
+        var tabs = Array.prototype.slice.call(tabsRoot.querySelectorAll('[data-filter]'));
+        var cards = Array.prototype.slice.call(grid.querySelectorAll('[data-tags]'));
+        var total = cards.length;
+
+        function applyFilter(filter) {
+          var visible = 0;
+
+          tabs.forEach(function (tab) {
+            var isActive = tab.getAttribute('data-filter') === filter;
+            tab.classList.toggle('btn-primary', isActive);
+            tab.classList.toggle('btn-secondary', !isActive);
+            tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          });
+
+          cards.forEach(function (card) {
+            var rawTags = card.getAttribute('data-tags') || '';
+            var tags = rawTags.split(',').map(function (tag) { return tag.trim(); });
+            var matches = filter === 'all' || tags.indexOf(filter) !== -1;
+            card.classList.toggle('hide', !matches);
+            if (matches) visible++;
+          });
+
+          if (emptyMsg) {
+            emptyMsg.classList.toggle('hide', visible > 0);
+          }
+
+          if (countEl) {
+            countEl.textContent = visible === total
+              ? total + ' tool' + (total === 1 ? '' : 's')
+              : visible + ' of ' + total + ' tool' + (total === 1 ? '' : 's');
+          }
+        }
+
+        tabs.forEach(function (tab) {
+          tab.addEventListener('click', function () {
+            applyFilter(tab.getAttribute('data-filter'));
+          });
+        });
+
+        applyFilter('all');
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
