@@ -3,10 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Big-O Notation Cheat Sheet — CS Dev Platform</title>
-  <meta name="description" content="A clear, practical Big-O Notation cheat sheet: time and space complexity for the most common algorithms and data structures, with code examples.">
+  <title>CS Guide — CS Dev Platform</title>
+  <meta name="description" content="A free, practical computer science guide from CS Dev Platform.">
   <meta name="theme-color" content="#ffffff">
   <meta name="robots" content="index, follow">
+  <meta property="og:title" content="CS Guide — CS Dev Platform">
+  <meta property="og:description" content="A free, practical computer science guide from CS Dev Platform.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://csdevplatform.com/guide_template.html">
   <link rel="canonical" href="https://csdevplatform.com/guide_template.html">
   <script>
     (function () {
@@ -109,21 +113,14 @@
   <main id="main" class="site-main">
     <div class="container">
       <div class="guide-layout">
-        <!-- MAIN ARTICLE -->
         <article class="prose">
           <div class="article-header">
-            <a class="badge badge--accent" href="index.html#guides">← CS Guide</a>
-            <h1>Big-O Notation Cheat Sheet</h1>
-            <div class="article-meta">
-              <span>Updated January 2025</span>
-              <span>·</span>
-              <span>8 min read</span>
-              <span>·</span>
-              <span>Beginner</span>
-            </div>
+            <a class="badge badge--accent" href="index.html#guides">← CS Guides</a>
+            <span class="badge" id="guide-badge" style="margin-left: 8px;">CS Guide</span>
+            <h1 id="guide-title">Loading guide…</h1>
+            <div class="article-meta" id="guide-meta"></div>
           </div>
 
-          <!-- FTC / Amazon compliant Affiliate Disclosure -->
           <div class="affiliate-disclosure" id="affiliate_disclosure">
             <span aria-hidden="true">ℹ</span>
             <p>
@@ -134,170 +131,13 @@
             </p>
           </div>
 
-          <h2 id="introduction">Introduction</h2>
-          <p>
-            Big-O notation is the language engineers use to describe how the cost of an algorithm
-            grows as its input grows. It is the difference between an algorithm that hums along on a
-            million items and one that hangs your browser tab.
-          </p>
-          <p>
-            This cheat sheet gives you the working knowledge — enough to read documentation, pass
-            interviews, and pick the right data structure without guesswork.
-          </p>
+          <div id="guide-content"></div>
 
-          <h2 id="why_it_matters">Why Big-O matters</h2>
-          <p>
-            Hardware gets faster every year, but algorithms do not get faster by accident — they get
-            faster when you choose a better one. A linear scan over 10 million items is a few
-            milliseconds in JavaScript; a quadratic scan over the same data is roughly 100 trillion
-            operations, which will never finish in your lifetime.
-          </p>
-          <p>
-            Big-O is also the shared vocabulary for discussing trade-offs with other engineers. When
-            you say "this lookup is O(1)" or "this sort is O(n log n)", everyone in the room knows
-            exactly what you mean.
-          </p>
-
-          <h2 id="common_complexities">Common complexities at a glance</h2>
-          <p>
-            These are the complexities you will encounter 95% of the time. Learn to recognize them on
-            sight and you will handle most interview questions and code reviews with ease.
-          </p>
-          <ul>
-            <li><strong>O(1)</strong> — constant time. Array indexing, hash table lookup, stack push/pop.</li>
-            <li><strong>O(log n)</strong> — logarithmic. Binary search, balanced tree operations, heap insert.</li>
-            <li><strong>O(n)</strong> — linear. Single-pass array scans, finding a maximum, sum of an array.</li>
-            <li><strong>O(n log n)</strong> — linearithmic. Efficient comparison sorts: merge sort, heap sort, quicksort on average.</li>
-            <li><strong>O(n²)</strong> — quadratic. Nested loops, bubble sort, selection sort, naive duplicate detection.</li>
-            <li><strong>O(2ⁿ)</strong> — exponential. Naive recursive Fibonacci, brute-force subset enumeration.</li>
-          </ul>
-
-          <h2 id="code_example">Code example: linear vs. quadratic</h2>
-          <p>
-            Consider finding whether an array contains duplicates. The naive approach is quadratic —
-            it compares every element against every other element:
-          </p>
-
-          <div class="code-block">
-            <div class="code-block__header">
-              <span class="code-block__title">quadratic_duplicates.js</span>
-              <button class="copy-btn" type="button" data-copy data-copied-label="Copied!">
-                <span data-copy-label>Copy</span>
-              </button>
-            </div>
-            <pre><code>function hasDuplicates(arr) {
-  for (let i = 0; i &lt; arr.length; i++) {
-    for (let j = i + 1; j &lt; arr.length; j++) {
-      if (arr[i] === arr[j]) return true;
-    }
-  }
-  return false;
-}</code></pre>
-          </div>
-
-          <p>
-            The hash-set version is linear — each element is inspected exactly once, and the set
-            handles the comparison in constant time:
-          </p>
-
-          <div class="code-block">
-            <div class="code-block__header">
-              <span class="code-block__title">linear_duplicates.js</span>
-              <button class="copy-btn" type="button" data-copy data-copied-label="Copied!">
-                <span data-copy-label>Copy</span>
-              </button>
-            </div>
-            <pre><code>function hasDuplicates(arr) {
-  const seen = new Set();
-  for (const value of arr) {
-    if (seen.has(value)) return true;
-    seen.add(value);
-  }
-  return false;
-}</code></pre>
-          </div>
-
-          <p>
-            On an array of 100,000 elements, the quadratic version does roughly 5 billion
-            comparisons; the linear version does about 100,000. That is the difference Big-O is
-            trying to make visible before you run a single benchmark.
-          </p>
-
-          <h2 id="further_reading">Further reading</h2>
-          <p>
-            Want to go deeper? These are the resources we recommend after reading this cheat sheet.
-          </p>
-
-          <!-- Resource Recommendation Card (affiliate) — enforced rel attributes -->
-          <div class="affiliate-card">
-            <div class="affiliate-card__media" aria-hidden="true">📘</div>
-            <div class="affiliate-card__body">
-              <div class="affiliate-card__title">Cracking the Coding Interview, 6th Edition</div>
-              <p class="affiliate-card__desc">
-                The classic interview prep book — 189 programming questions with worked solutions
-                and Big-O analysis for every problem.
-              </p>
-              <div class="affiliate-card__meta">
-                <span>Book · 708 pages</span>
-                <span>Beginner → Intermediate</span>
-              </div>
-              <a
-                class="btn btn-primary btn-sm affiliate-card__cta"
-                href="https://www.amazon.com/dp/0984782850"
-                rel="nofollow sponsored noopener"
-                target="_blank"
-              >View on Amazon</a>
-            </div>
-          </div>
-
-          <div class="affiliate-card">
-            <div class="affiliate-card__media" aria-hidden="true">🎓</div>
-            <div class="affiliate-card__body">
-              <div class="affiliate-card__title">Algorithms, Part I — Princeton (Coursera)</div>
-              <p class="affiliate-card__desc">
-                A rigorous, hands-on course from Princeton covering sorting, searching, and
-                complexity analysis with real code.
-              </p>
-              <div class="affiliate-card__meta">
-                <span>Course · ~7 weeks</span>
-                <span>Free to audit</span>
-              </div>
-              <a
-                class="btn btn-primary btn-sm affiliate-card__cta"
-                href="https://www.coursera.org/learn/algorithms-part1"
-                rel="nofollow sponsored noopener"
-                target="_blank"
-              >View on Coursera</a>
-            </div>
-          </div>
-
-          <div class="affiliate-card">
-            <div class="affiliate-card__media" aria-hidden="true">📗</div>
-            <div class="affiliate-card__body">
-              <div class="affiliate-card__title">Grokking Algorithms</div>
-              <p class="affiliate-card__desc">
-                A beautifully illustrated introduction to algorithms for readers who want intuition
-                first and proofs later.
-              </p>
-              <div class="affiliate-card__meta">
-                <span>Book · 288 pages</span>
-                <span>Absolute beginner</span>
-              </div>
-              <a
-                class="btn btn-primary btn-sm affiliate-card__cta"
-                href="https://www.amazon.com/dp/1617292230"
-                rel="nofollow sponsored noopener"
-                target="_blank"
-              >View on Amazon</a>
-            </div>
-          </div>
-
-          <!-- Progress + Print controls (hidden when printing) -->
           <div class="cluster mt-lg no-print">
             <button
               class="btn btn-progress"
               type="button"
-              data-progress-id="guide:big_o_notation"
+              id="guide-progress-btn"
               data-label-default="Mark as Completed"
               data-label-done="Completed"
               aria-pressed="false"
@@ -309,25 +149,15 @@
             </button>
           </div>
 
-          <p class="print-only">
-            © CS Dev Platform — csdevplatform.com — Big-O Notation Cheat Sheet.
-          </p>
+          <p class="print-only" id="guide-print-footer"></p>
         </article>
 
-        <!-- STICKY SIDEBAR -->
         <aside class="guide-sidebar" aria-label="Sidebar">
           <nav class="toc" aria-label="Table of contents">
             <h2 class="toc__title">On this page</h2>
-            <ul>
-              <li><a href="#introduction">Introduction</a></li>
-              <li><a href="#why_it_matters">Why Big-O matters</a></li>
-              <li><a href="#common_complexities">Common complexities</a></li>
-              <li><a href="#code_example">Code example</a></li>
-              <li><a href="#further_reading">Further reading</a></li>
-            </ul>
+            <ul id="guide-toc"></ul>
           </nav>
 
-          <!-- Sidebar ad slot (300×250). Hidden until activated. -->
           <div class="ad-slot ad-hidden ad-slot--rectangle" aria-hidden="true">
             <span class="ad-slot__label">Ad</span>
             <span>Ad slot — 300×250</span>
@@ -382,6 +212,7 @@
   </footer>
 
   <script src="app.js" defer></script>
+  <script src="guides.js" defer></script>
   <script>
     (function () {
       var yearEl = document.getElementById('year');
