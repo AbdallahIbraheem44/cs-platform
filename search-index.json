@@ -57,6 +57,48 @@
       "tags": ["jwt", "token", "decode", "auth", "json_web_token", "header", "payload"]
     },
     {
+      "title": "Secure Password Generator",
+      "url": "tool_template.html?tool=password_generator",
+      "description": "Generate cryptographically secure passwords using crypto.getRandomValues() with custom length (8-64) and character set toggles.",
+      "category": "Developer Tool",
+      "tags": ["password", "generator", "secure", "random", "crypto", "entropy", "credentials"]
+    },
+    {
+      "title": "Color Converter",
+      "url": "tool_template.html?tool=color_converter",
+      "description": "Convert colors between HEX, RGB, and HSL formats with live preview, native color picker sync, and one-click copy buttons.",
+      "category": "Developer Tool",
+      "tags": ["color", "converter", "hex", "rgb", "hsl", "css", "picker", "palette"]
+    },
+    {
+      "title": "Text & Code Diff Checker",
+      "url": "tool_template.html?tool=text_diff",
+      "description": "Compare two texts or code files line-by-line and highlight added, removed, and unchanged lines using the LCS algorithm.",
+      "category": "Developer Tool",
+      "tags": ["diff", "text", "compare", "code", "compare_lines", "lcs", "changes"]
+    },
+    {
+      "title": "Markdown Preview",
+      "url": "tool_template.html?tool=markdown_preview",
+      "description": "Live Markdown to HTML converter and previewer with copy HTML tab. Pure Vanilla JS parser — no external libraries.",
+      "category": "Developer Tool",
+      "tags": ["markdown", "preview", "html", "converter", "editor", "md", "gfm"]
+    },
+    {
+      "title": "Word Counter",
+      "url": "tool_template.html?tool=word_counter",
+      "description": "Count words, characters, sentences, paragraphs, lines, and estimate reading time in real time.",
+      "category": "Developer Tool",
+      "tags": ["word", "counter", "character", "reading_time", "statistics", "text", "paragraphs"]
+    },
+    {
+      "title": "Number Base Converter",
+      "url": "tool_template.html?tool=base_converter",
+      "description": "Convert numbers between binary, octal, decimal, and hexadecimal bases live. Handles arbitrarily large values using BigInt.",
+      "category": "Developer Tool",
+      "tags": ["base", "binary", "octal", "decimal", "hex", "converter", "number", "hexadecimal"]
+    },
+    {
       "title": "Big-O Notation Cheat Sheet",
       "url": "guide_template.html?guide=big_o_notation",
       "description": "Understand time and space complexity with clear examples across the most common algorithms.",
