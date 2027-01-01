@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Developer Roadmaps — CS Dev Platform</title>
+  <meta name="description" content="Interactive developer roadmaps for frontend, backend, and DevOps and cloud. Track your progress locally with checklists and live progress bars.">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Developer Roadmaps — CS Dev Platform">
+  <meta property="og:description" content="Three practical learning tracks with interactive checklists, saved in your browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cs-platform-ebp.pages.dev/roadmaps.html">
+  <link rel="canonical" href="https://cs-platform-ebp.pages.dev/roadmaps.html">
+
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('csdev.theme');
+        if (t === 'dark' || t === 'light') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .roadmap-hero {
+      padding-block: 48px 32px;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .roadmap-hero h1 {
+      margin: 12px 0 10px;
+      font-size: clamp(1.9rem, 4vw, 2.75rem);
+      letter-spacing: -0.03em;
+    }
+
+    .roadmap-hero p {
+      max-width: 72ch;
+      color: var(--color-text-secondary);
+      font-size: 1rem;
+      line-height: 1.7;
+    }
+
+    .roadmap-summary {
+      margin-top: 24px;
+      max-width: 680px;
+      padding: 16px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      background: var(--color-surface);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .roadmap-summary__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .roadmap-summary__title {
+      font-size: 0.875rem;
+      font-weight: 650;
+    }
+
+    .roadmap-summary__hint {
+      font-size: 0.8125rem;
+      color: var(--color-text-secondary);
+    }
+
+    .roadmap-summary__bar {
+      height: 10px;
+      overflow: hidden;
+      border-radius: var(--radius-full);
+      background: var(--color-bg-muted);
+    }
+
+    .roadmap-summary__fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--color-accent), var(--color-success));
+      transition: width 260ms ease;
+    }
+
+    .roadmap-summary__meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--color-text-tertiary);
+    }
+
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (min-width: 1100px) {
+      .roadmap-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .roadmap-track {
+      padding: 20px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      background: var(--color-surface);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .roadmap-track__header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .roadmap-track__icon {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      flex: 0 0 auto;
+      border-radius: var(--radius-md);
+      background: var(--color-accent-soft);
+      color: var(--color-accent);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .roadmap-track__title {
+      margin: 0;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+
+    .roadmap-track__desc {
+      margin: 5px 0 0;
+      font-size: 0.8125rem;
+      line-height: 1.55;
+      color: var(--color-text-secondary);
+    }
+
+    .roadmap-progress {
+      height: 8px;
+      overflow: hidden;
+      margin: 12px 0 7px;
+      border-radius: var(--radius-full);
+      background: var(--color-bg-muted);
+    }
+
+    .roadmap-progress__bar {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--color-accent), var(--color-success));
+      transition: width 260ms ease;
+    }
+
+    .roadmap-progress__meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--color-text-tertiary);
+    }
+
+    .roadmap-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .roadmap-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      transition: border-color 150ms ease, background 150ms ease;
+    }
+
+    .roadmap-step:hover {
+      border-color: var(--color-border-strong);
+    }
+
+    .roadmap-step input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 2px 0 0;
+      flex: 0 0 auto;
+      accent-color: var(--color-accent);
+      cursor: pointer;
+    }
+
+    .roadmap-step.is-done {
+      border-color: var(--color-success);
+      background: var(--color-bg-subtle);
+    }
+
+    .roadmap-step.is-done .roadmap-step__title {
+      color: var(--color-text-tertiary);
+      text-decoration: line-through;
+    }
+
+    .roadmap-step__body {
+      min-width: 0;
+    }
+
+    .roadmap-step__title {
+      display: block;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .roadmap-step__desc {
+      margin: 4px 0 0;
+      font-size: 0.8125rem;
+      line-height: 1.55;
+      color: var(--color-text-secondary);
+    }
+
+    .roadmap-step__links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .roadmap-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border: 1px solid var(--color-accent-soft);
+      border-radius: var(--radius-full);
+      background: var(--color-accent-soft);
+      color: var(--color-accent);
+      font-size: 0.72rem;
+      font-weight: 650;
+      line-height: 1.4;
+      text-decoration: none;
+    }
+
+    .roadmap-link:hover {
+      background: var(--color-accent);
+      color: var(--color-on-accent);
+    }
+
+    .roadmap-reset {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+
+    .roadmap-empty {
+      color: var(--color-text-tertiary);
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" role="banner">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="CS Dev Platform home">
+        <span class="brand__mark" aria-hidden="true">CS</span>
+        <span>CS Dev Platform</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="tools.html">Tools</a>
+        <a href="guides.html">CS Guides</a>
+        <a href="roadmaps.html" aria-current="page">Roadmaps</a>
+        <a href="resources.html">Resources</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="search search--header" data-search="">
+          <div class="search__field">
+            <svg class="search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.5-3.5"></path>
+            </svg>
+            <label class="sr-only" for="search-header">Search tools, guides, and resources</label>
+            <input id="search-header" type="search" placeholder="Search tools, guides, resources…" autocomplete="off" spellcheck="false" aria-expanded="false" aria-controls="search-header-results" data-search-input="">
+          </div>
+          <div id="search-header-results" class="search-results" role="listbox" data-search-results=""></div>
+        </div>
+
+        <button class="icon-btn" type="button" data-theme-toggle="" aria-label="Switch to dark mode" aria-pressed="false">
+          <span aria-hidden="true" data-theme-icon="">☾</span>
+        </button>
+
+        <button class="icon-btn nav-toggle" type="button" data-menu-toggle="" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile" data-mobile-nav="">
+      <div class="search search--mobile" data-search="">
+        <div class="search__field">
+          <svg class="search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <label class="sr-only" for="search-mobile">Search tools, guides, and resources</label>
+          <input id="search-mobile" type="search" placeholder="Search tools, guides, resources…" autocomplete="off" spellcheck="false" aria-expanded="false" aria-controls="search-mobile-results" data-search-input="">
+        </div>
+        <div id="search-mobile-results" class="search-results" role="listbox" data-search-results=""></div>
+      </div>
+
+      <div class="mobile-nav__links">
+        <a href="tools.html">Tools</a>
+        <a href="guides.html">CS Guides</a>
+        <a href="roadmaps.html" aria-current="page">Roadmaps</a>
+        <a href="resources.html">Resources</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" class="site-main">
+    <section class="roadmap-hero">
+      <div class="container">
+        <span class="eyebrow">Learning paths · Saved locally</span>
+        <h1>Developer Roadmaps</h1>
+        <p>Pick a track, work through the checklist, and watch your progress update in real time. Every checkbox is stored only in your browser under <code>csdev.roadmaps</code> — no account and no upload.</p>
+
+        <div class="roadmap-summary" aria-label="Overall roadmap progress">
+          <div class="roadmap-summary__top">
+            <div>
+              <div class="roadmap-summary__title">Your overall progress</div>
+              <div class="roadmap-summary__hint">Complete steps across all three tracks.</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" type="button" data-roadmap-reset>Reset all</button>
+          </div>
+          <div class="roadmap-summary__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-roadmap-overall-progress>
+            <div class="roadmap-summary__fill" data-roadmap-overall-bar></div>
+          </div>
+          <div class="roadmap-summary__meta">
+            <span><span data-roadmap-overall-count>0</span> of <span data-roadmap-overall-total>24</span> steps completed</span>
+            <span data-roadmap-overall-percent>0%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container">
+      <div class="ad-slot ad-hidden ad-slot--leaderboard" aria-hidden="true">
+        <span class="ad-slot__label">Ad</span>
+        <span>Ad slot — 728×90</span>
+      </div>
+    </div>
+
+    <section class="section">
+      <div class="container">
+        <div class="roadmap-grid">
+          <article class="roadmap-track" data-roadmap-track="frontend" aria-labelledby="roadmap-frontend-title">
+            <div class="roadmap-track__header">
+              <div class="roadmap-track__icon" aria-hidden="true">FE</div>
+              <div>
+                <h2 class="roadmap-track__title" id="roadmap-frontend-title">Frontend Developer Roadmap</h2>
+                <p class="roadmap-track__desc">From the first HTTP request to a deployed portfolio — the core skills every frontend developer needs.</p>
+              </div>
+            </div>
+
+            <div class="roadmap-progress" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0" aria-valuetext="0 of 8 completed" data-roadmap-progress="frontend">
+              <div class="roadmap-progress__bar" data-roadmap-bar="frontend"></div>
+            </div>
+            <div class="roadmap-progress__meta">
+              <span data-roadmap-count="frontend">0 of 8 completed</span>
+              <span data-roadmap-percent="frontend">0%</span>
+            </div>
+
+            <ol class="roadmap-list">
+              <li class="roadmap-step">
+                <input type="checkbox" id="fe-http" data-roadmap-step="frontend-http" data-roadmap-track="frontend">
+                <div class="roadmap-step__body">
+                  <label class="roadmap-step__title" for="fe-http">Understand how the web works</label>
+                  <p class="roadmap-step__desc">Learn the request/response cycle, DNS, browsers, and what happens between typing a URL and seeing pixels.</p>
+                  <div class="roadmap-step__links">
+                    <a class="roadmap-link" href="guide_template.html?guide=http_status_codes">HTTP status codes guide →</a>
+                  </div>
+                </div>
+              </li>
+
+              <li class="roadmap-step">
+                <input type="checkbox" id="fe-html" data-roadmap-step="frontend-html" data-roadmap-track="frontend">
+                <div class="roadmap-step__body">
+                  <label class="roadmap-step__title" for="fe-html">Master semantic HTML and accessibility</label>
+                  <p class="roadmap-step__desc">Use landmarks, headings, labels, and keyboard-friendly patterns so your pages work for every visitor.</p>
+                </div>
+              </li>
+
+              <li class="roadmap-step">
+                <input type="checkbox" id="fe-js" data-roadmap-step="frontend-javascript" data-roadmap-track="frontend">
+                <div class="roadmap-step__body">
+                  <label class="roadmap-step__title" for="fe-js">Learn modern JavaScript (ES6+)</label>
+                  <p class="roadmap-step__desc">Arrow functions, destructuring, modules, promises, async/await, and the browser APIs you use every day.</p>
+                  <div class="roadmap-step__links">
+                    <a class="roadmap-link" href="guide_template.html?guide=javascript_es6">JavaScript ES6+ cheat sheet →</a>
+                  </div>
+                </div>
+              </li>
+
+              <li class="roadmap-step">
+                <input type="checkbox" id="fe-css" data-roadmap-step="frontend-css" data-roadmap-track="frontend">
+                <div class="roadmap-step__body">
+                  <label class="roadmap-step__title" for="fe-css">Build responsive layouts with CSS Grid and Flexbox</label>
+                  <p class="roadmap-step__desc">Learn fluid typography, mobile-first breakpoints, and layout patterns that hold up on real devices.</p>
+                </div>
+              </li>
+
+              <li class="roadmap-step">
+                <input type="checkbox" id="fe-color" data-roadmap-step="frontend-color" data-roadmap-track="frontend">
+                <div class="roadmap-step__body">
+                  <label class="roadmap-step__title" for="fe-color">Work with design tokens and color systems</label>
+                  <p class="roadmap-step__desc">Understand HEX, RGB, HSL, contrast, and how to keep colors consistent across components.</p>
+                  <div class="roadmap-step__links">
+                    <a class="roadmap-link" href="tool_template.html?tool=color_converter">Color converter →</a>
+                  </div>
+                </div>
+              </li>
+
+              <li class="roadmap-step">
+                <input type="checkbox" id="fe-devtools" data-roadmap-step="frontend-devtools" data-roadmap-track="frontend">
+                <div class="roadmap-step__body">
+                  <label class="roadmap-step__title" for="fe-devtools">Debug with browser DevTools</label>
+                  <p class="roadmap-step__desc">Inspect the DOM, trace network requests, read console errors, and profile slow interactions.</p>
+                </div>
+              </li>
+
+              <li class="roadmap-step">
+                <input type="checkbox" id="fe-git" data-roadmap-step="frontend-git" data-roadmap-track="frontend">
+                <div class="roadmap-step__body">
+                  <label class="roadmap-step__title" for="fe-git">Use Git and GitHub in a team workflow</label>
+                  <p class="roadmap-step__desc">Branching, commits, pull requests, conflict resolution, and a clean history.</p>
+                  <div class="roadmap-step__links">
+                    <a class="roadmap-link" href="guide_template.html?guide=git_cheatsheet">Git commands cheat sheet →</a>
+                  </div>
+                </div>
+              </li>
+
+              <li class="roadmap-step">
+                <input type="checkbox" id="fe-ship" data-roadmap-step="frontend-ship" data-roadmap-track="frontend">
+                <div class="roadmap-step__body">
+                  <label class="roadmap-step__title" for="fe-ship">Ship and deploy a portfolio project</label>
+                  <p class="roadmap-step__desc">Build something real, write a README, and deploy it to a static host so employers can try it.</p>
+                </div>
+              </li>
+            </ol>
+          </article>
+
+          <article class="roadmap-track" data-roadmap-track="backend" aria-labelledby="roadmap-backend-title">
+            <div class="roadmap-track__header">
+              <div class="roadmap-track__icon" aria-hidden="true">BE</div>
+              <div>
+                <h2 class="roadmap-track__title" id="roadmap-backend-title">Backend Developer Roadmap</h2>
+                <p class="roadmap-track__desc">APIs, databases, authentication, and the operational basics behind a reliable server-side application.</p>
+              </div>
+            </div>
+
+            <div class="roadmap-progress" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0" aria-valuetext="0 of 8 completed" data-roadmap-progress="backend">
+              <div class="roadmap-progress__bar" data-roadmap-bar="backend"></div>
+            </div>
+            <div class="roadmap-progress__meta">
+              <span data-roadmap-count="backend">0 of 8 completed</span>
+              <span data-roadmap-percent="backend">0%</span>
+            </div>
+
+            <ol class="roadmap-list">
+              <li class="roadmap-step">
+                <input type="checkbox" id="be-language" data-roadmap-step="backend-language" data-roadmap-track="backend">
+                <div class="roadmap-step__body">
+                  <label class="roadmap-step__title" for="be-language">Choose and learn a server-side language</label>
+                  <p class="roadmap-step__desc">Pick one and go deep: Node.js, Python, Go, Java, or C#. Learn syntax, tooling, and package management.</p>
+                </div>
+              </li>
+
+              <li class="roadmap-step">
+                <input type="checkbox" id="be-http" data-roadmap-step="backend-http" data-roadmap-track="backend">
+                <div class="roadmap-step__body">
+                  <label class="roadmap-step__title" for="be-http">Understand HTTP, REST, and API design</label>
+                  <p class="roadmap-step__desc">Methods, status codes, headers, pagination, versioning, and predictable resource naming.</p>
+                  <div class="roadmap-step__links">
+                    <a class="roadmap-link" href="guide_template.html?guide=http_status_codes">HTTP status codes guide →</a>
+                  </div>
+                </div>
+              </li>
+
+              <li class="roadmap-step">
+                <input type="checkbox" id="be-json" data-roadmap-step="backend-json" data-roadmap-track="backend">
+                <div class="roadmap-step__body">
+                  <label class="roadmap-step__title" for="be-json">Validate and transform JSON payloads</label>
+                  <p class="roadmap-step__desc">Parse request bodies safely, return consistent errors, and keep API contracts readable.</p>
+                  <div class="roadmap-step__links">
+                    <a class="roadmap-link" href="tool_template.html?tool=json_formatter">JSON formatter →</a>
+                  </div>
+                </div>
+              </li>
+
+              <li class="roadmap-step">
+                <input type="checkbox" id="be-sql" data-roadmap-step="backend-sql" data-roadmap-track="backend">
+                <div class="roadmap-step__body">
+                  <label class="roadmap-step__title" for="be-sql">Model data and write SQL queries</label>
+                  <p class="roadmap-step__desc">Tables, indexes, joins, transactions, and why schema design matters before the first migration.</p>
+                  <div class="roadmap-step__links">
+                    <a class="roadmap-link" href="guide_template.html?guide=sql_joins">SQL joins explained →</a>
+                  </div>
+                </div>
+              </li>
+
+              <li class="roadmap-step">
+                <input type="checkbox" id="be-auth" data-roadmap-step="backend-auth" data-roadmap-track="backend">
+                <div class="roadmap-step__body">
+                  <label class="roadmap-step__title" for="be-auth">Hash passwords and store credentials safely</label>
+                  <p class="roadmap-step__desc">Never store plaintext. Learn salting, slow hashing, and how to verify a password without exposing it.</p>
+                  <div class="roadmap-step__links">
+                    <a class="roadmap-link" href="tool_template.html?tool=password_generator">Password generator →</a>
+                    <a class="roadmap-link" href="tool_template.html?tool=hash_generator">SHA-256 hash generator →</a>
+                  </div>
+                </div>
+              </li>
+
+              <li class="roadmap-step">
+                <input type="checkbox" id="be-jwt" data-roadmap-step="backend-jwt" data-roadmap-track="backend">
+                <div class="roadmap-step__body">
+                  <label class="roadmap-step__title" for="be-jwt">Issue and inspect JWTs for authentication</label>
+                  <p class="roadmap-step__desc">Understand header, payload, signature, expiry, and why verification must happen on the server.</p>
+                  <div class="roadmap-step__links">
+                    <a class="roadmap-link" href="tool_template.html?tool=jwt_decoder">JWT decoder →</a>
+                  </div>
+                </div>
+              </li>
+
+              <li class="roadmap-step">
+                <input type="checkbox" id="be-time" data-roadmap-step="backend-time" data-roadmap-track="backend">
+                <div class="roadmap-step__body">
+                  <label class="roadmap-step__title" for="be-time">Handle timestamps, time zones, and expiry</label>
+                  <p class="roadmap-step__desc">Store time in UTC, convert at the edges, and avoid off-by-one errors in tokens and scheduled jobs.</p>
+                  <div class="roadmap-step__links">
+                    <a class="roadmap-link" href="tool_template.html?tool=timestamp_converter">Unix timestamp converter →</a>
+                  </div>
+                </div>
+              </li>
+
+              <li class="roadmap-step">
+                <input type="checkbox" id="be-deploy" data-roadmap-step="backend-deploy" data-roadmap-track="backend">
+                <div class="roadmap-step__body">
+                  <label class="roadmap-step__title" for="be-deploy">Deploy, log, and monitor a backend service</label>
+                  <p class="roadmap-step__desc">Run your API behind a real host, ship structured logs, and add a health check and alert.</p>
+                </div>
+              </li>
+            </ol>
+          </article>
+
+          <article class="roadmap-track" data-roadmap-track="devops" aria-labelledby="roadmap-devops-title">
+            <div class="roadmap-track__header">
+              <div class="roadmap-track__icon" aria-hidden="true">DO</div>
+              <div>
+                <h2 class="roadmap-track__title" id="roadmap-devops-title">DevOps &amp; Cloud Roadmap</h2>
+                <p class="roadmap-track__desc">The practical path from Linux and Git to containers, CI/CD, cloud infrastructure, and monitoring.</p>
+              </div>
+            </div>
+
+            <div class="roadmap-progress" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0" aria-valuetext="0 of 8 completed" data-roadmap-progress="devops">
+              <div class="roadmap-progress__bar" data-roadmap-bar="devops"></div>
+            </div>
+            <div class="roadmap-progress__meta">
+              <span data-roadmap-count="devops">0 of 8 completed</span>
+              <span data-roadmap-percent="devops">0%</span>
+            </div>
+
+            <ol class="roadmap-list">
+              <li class="roadmap-step">
+                <input type="checkbox" id="do-linux" data-roadmap-step="devops-linux" data-roadmap-track="devops">
+                <div class="roadmap-step__body">
+                  <label class="roadmap-step__title" for="do-linux">Learn Linux basics and shell scripting</label>
+                  <p class="roadmap-step__desc">Files, permissions, processes, environment variables, pipes, and enough Bash to automate a task.</p>
+                </div>
+              </li>
+
+              <li class="roadmap-step">
+                <input type="checkbox" id="do-git" data-roadmap-step="devops-git" data-roadmap-track="devops">
+                <div class="roadmap-step__body">
+                  <label class="roadmap-step__title" for="do-git">Master Git branching and release workflows</label>
+                  <p class="roadmap-step__desc">Feature branches, tags, release notes, and how to recover when a merge goes sideways.</p>
+                  <div class="roadmap-step__links">
+                    <a class="roadmap-link" href="guide_template.html?guide=git_cheatsheet">Git commands cheat sheet →</a>
+                  </div>
+                </div>
+              </li>
+
+              <li class="roadmap-step">
+                <input type="checkbox" id="do-cicd" data-roadmap-step="devops-cicd" data-roadmap-track="devops">
+                <div class="roadmap-step__body">
+                  <label class="roadmap-step__title" for="do-cicd">Understand CI/CD pipelines</label>
+                  <p class="roadmap-step__desc">Build, test, and deploy on every change. Learn stages, artifacts, secrets, and rollback strategies.</p>
+                </div>
+              </li>
+
+              <li class="roadmap-step">
+                <input type="checkbox" id="do-docker" data-roadmap-step="devops-docker" data-roadmap-track="devops">
+                <div class="roadmap-step__body">
+                  <label class="roadmap-step__title" for="do-docker">Containerize applications with Docker</label>
+                  <p class="roadmap-step__desc">Images, containers, volumes, networking, multi-stage builds, and reproducible local environments.</p>
+                </div>
+              </li>
+
+              <li class="roadmap-step">
+                <input type="checkbox" id="do-iac" data-roadmap-step="devops-iac" data-roadmap-track="devops">
+                <div class="roadmap-step__body">
+                  <label class="roadmap-step__title" for="do-iac">Provision infrastructure with Terraform</label>
+                  <p class="roadmap-step__desc">Describe cloud resources as code, plan changes, review diffs, and apply safely.</p>
+                </div>
+              </li>
+
+              <li class="roadmap-step">
+                <input type="checkbox" id="do-cloud" data-roadmap-step="devops-cloud" data-roadmap-track="devops">
+                <div class="roadmap-step__body">
+                  <label class="roadmap-step__title" for="do-cloud">Learn cloud fundamentals</label>
+                  <p class="roadmap-step__desc">Compute, storage, networking, IAM, and billing basics on AWS, GCP, or Azure — pick one and go deep.</p>
+                </div>
+              </li>
+
+              <li class="roadmap-step">
+                <input type="checkbox" id="do-secrets" data-roadmap-step="devops-secrets" data-roadmap-track="devops">
+                <div class="roadmap-step__body">
+                  <label class="roadmap-step__title" for="do-secrets">Secure secrets, keys, and tokens</label>
+                  <p class="roadmap-step__desc">Use a secret manager, rotate credentials, and understand hashing versus encryption.</p>
+                  <div class="roadmap-step__links">
+                    <a class="roadmap-link" href="tool_template.html?tool=hash_generator">SHA-256 hash generator →</a>
+                    <a class="roadmap-link" href="tool_template.html?tool=jwt_decoder">JWT decoder →</a>
+                  </div>
+                </div>
+              </li>
+
+              <li class="roadmap-step">
+                <input type="checkbox" id="do-monitor" data-roadmap-step="devops-monitor" data-roadmap-track="devops">
+                <div class="roadmap-step__body">
+                  <label class="roadmap-step__title" for="do-monitor">Monitor logs, metrics, and alerts</label>
+                  <p class="roadmap-step__desc">Centralize logs, track latency and error rates, and alert on symptoms that actually affect users.</p>
+                </div>
+              </li>
+            </ol>
+          </article>
+        </div>
+
+        <div class="roadmap-reset">
+          <button class="btn btn-secondary btn-sm" type="button" data-roadmap-reset>Reset all roadmap progress</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="container">
+      <div class="ad-slot ad-hidden ad-slot--leaderboard" aria-hidden="true">
+        <span class="ad-slot__label">Ad</span>
+        <span>Ad slot — 728×90</span>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h3>Platform</h3>
+          <ul>
+            <li><a href="tools.html">Tools</a></li>
+            <li><a href="guides.html">CS Guides</a></li>
+            <li><a href="resources.html">Resources</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Learn</h3>
+          <ul>
+            <li><a href="guide_template.html?guide=big_o_notation">Big-O Cheat Sheet</a></li>
+            <li><a href="guide_template.html?guide=data_structures">Data Structures</a></li>
+            <li><a href="guide_template.html?guide=git_cheatsheet">Git Commands</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Company</h3>
+          <ul>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+            <li><a href="terms.html">Terms</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Legal</h3>
+          <ul>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms of Use</a></li>
+            <li><a href="privacy.html#cookies">Cookie Notice</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2027</span> CS Dev Platform. All rights reserved.</span>
+        <span>Built with pure HTML, CSS, and JavaScript.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'csdev.roadmaps';
+      var TRACKS = ['frontend', 'backend', 'devops'];
+      var state = { version: 1, completed: {} };
+
+      function freshState() {
+        return { version: 1, completed: {} };
+      }
+
+      function loadState() {
+        var raw = null;
+        try {
+          raw = window.localStorage.getItem(STORAGE_KEY);
+        } catch (error) {
+          return freshState();
+        }
+
+        if (!raw) return freshState();
+
+        try {
+          var parsed = JSON.parse(raw);
+
+          if (Array.isArray(parsed)) {
+            var mapped = {};
+            parsed.forEach(function (id) {
+              if (typeof id === 'string' && id) {
+                mapped[id] = new Date().toISOString();
+              }
+            });
+            return { version: 1, completed: mapped };
+          }
+
+          if (parsed && parsed.completed && typeof parsed.completed === 'object' && !Array.isArray(parsed.completed)) {
+            var clean = {};
+            Object.keys(parsed.completed).forEach(function (id) {
+              if (typeof id === 'string' && id) {
+                clean[id] = typeof parsed.completed[id] === 'string'
+                  ? parsed.completed[id]
+                  : new Date().toISOString();
+              }
+            });
+            return { version: 1, completed: clean };
+          }
+        } catch (error) {
+          return freshState();
+        }
+
+        return freshState();
+      }
+
+      function saveState() {
+        try {
+          state.version = 1;
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (error) {
+          /* localStorage may be unavailable; the UI still works for this session. */
+        }
+      }
+
+      function getStepInputs() {
+        return Array.prototype.slice.call(
+          document.querySelectorAll('[data-roadmap-step]')
+        );
+      }
+
+      function getTrackInputs(track) {
+        return getStepInputs().filter(function (input) {
+          return input.getAttribute('data-roadmap-track') === track;
+        });
+      }
+
+      function syncRow(input) {
+        var row = input.closest ? input.closest('.roadmap-step') : null;
+        if (row) {
+          row.classList.toggle('is-done', input.checked);
+        }
+      }
+
+      function updateTrack(track) {
+        var inputs = getTrackInputs(track);
+        var total = inputs.length;
+        var done = inputs.filter(function (input) { return input.checked; }).length;
+        var percent = total ? Math.round((done / total) * 100) : 0;
+        var label = done + ' of ' + total + ' completed';
+
+        Array.prototype.slice.call(
+          document.querySelectorAll('[data-roadmap-bar="' + track + '"]')
+        ).forEach(function (bar) {
+          bar.style.width = percent + '%';
+        });
+
+        Array.prototype.slice.call(
+          document.querySelectorAll('[data-roadmap-count="' + track + '"]')
+        ).forEach(function (element) {
+          element.textContent = label;
+        });
+
+        Array.prototype.slice.call(
+          document.querySelectorAll('[data-roadmap-percent="' + track + '"]')
+        ).forEach(function (element) {
+          element.textContent = percent + '%';
+        });
+
+        Array.prototype.slice.call(
+          document.querySelectorAll('[data-roadmap-progress="' + track + '"]')
+        ).forEach(function (progress) {
+          progress.setAttribute('aria-valuenow', String(percent));
+          progress.setAttribute('aria-valuetext', label);
+        });
+      }
+
+      function updateOverall() {
+        var inputs = getStepInputs();
+        var total = inputs.length;
+        var done = inputs.filter(function (input) { return input.checked; }).length;
+        var percent = total ? Math.round((done / total) * 100) : 0;
+
+        Array.prototype.slice.call(
+          document.querySelectorAll('[data-roadmap-overall-bar]')
+        ).forEach(function (bar) {
+          bar.style.width = percent + '%';
+        });
+
+        Array.prototype.slice.call(
+          document.querySelectorAll('[data-roadmap-overall-count]')
+        ).forEach(function (element) {
+          element.textContent = String(done);
+        });
+
+        Array.prototype.slice.call(
+          document.querySelectorAll('[data-roadmap-overall-total]')
+        ).forEach(function (element) {
+          element.textContent = String(total);
+        });
+
+        Array.prototype.slice.call(
+          document.querySelectorAll('[data-roadmap-overall-percent]')
+        ).forEach(function (element) {
+          element.textContent = percent + '%';
+        });
+
+        Array.prototype.slice.call(
+          document.querySelectorAll('[data-roadmap-overall-progress]')
+        ).forEach(function (progress) {
+          progress.setAttribute('aria-valuenow', String(percent));
+        });
+      }
+
+      function updateAll() {
+        TRACKS.forEach(updateTrack);
+        updateOverall();
+      }
+
+      function handleToggle(event) {
+        var input = event.target;
+        if (!input || !input.matches || !input.matches('[data-roadmap-step]')) return;
+
+        var id = input.getAttribute('data-roadmap-step');
+        if (!id) return;
+
+        if (input.checked) {
+          state.completed[id] = new Date().toISOString();
+        } else {
+          delete state.completed[id];
+        }
+
+        saveState();
+        syncRow(input);
+        updateAll();
+      }
+
+      function resetAll() {
+        if (!window.confirm('Clear all roadmap progress? This cannot be undone.')) {
+          return;
+        }
+
+        state = freshState();
+        saveState();
+
+        getStepInputs().forEach(function (input) {
+          input.checked = false;
+          syncRow(input);
+        });
+
+        updateAll();
+      }
+
+      function init() {
+        state = loadState();
+
+        getStepInputs().forEach(function (input) {
+          var id = input.getAttribute('data-roadmap-step');
+          input.checked = !!(id && state.completed[id]);
+          syncRow(input);
+        });
+
+        document.addEventListener('change', handleToggle);
+
+        Array.prototype.slice.call(
+          document.querySelectorAll('[data-roadmap-reset]')
+        ).forEach(function (button) {
+          button.addEventListener('click', resetAll);
+        });
+
+        updateAll();
+
+        var yearEl = document.getElementById('year');
+        if (yearEl) {
+          yearEl.textContent = new Date().getFullYear();
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
