@@ -1,5 +1,5 @@
 # robots.txt — CS Dev Platform
-# https://csdevplatform.com/robots.txt
+# https://cs-platform-ebp.pages.dev/robots.txt
 
 User-agent: *
 Allow: /
@@ -18,4 +18,4 @@ User-agent: Slurp
 Allow: /
 
 # Sitemap location
-Sitemap: https://csdevplatform.com/sitemap.xml
+Sitemap: https://cs-platform-ebp.pages.dev/sitemap.xml
