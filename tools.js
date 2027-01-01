@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CS Dev Platform — Phase 1 Interactive Tools
+   CS Dev Platform — Phase 1 Interactive Tools (14 tools)
    Vanilla ES6+ · Zero dependencies
    Reads ?tool=<id> from the URL, defaults to json_formatter, renders the
    matching UI into #tool-root and its SEO content into #tool-seo.
@@ -148,15 +148,310 @@
     );
   }
 
+  /* Cryptographically secure random integer in [0, max) */
+  function secureRandomInt(max) {
+    if (max <= 0) return 0;
+    if (max === 1) return 0;
+    var array = new Uint32Array(1);
+    var limit = Math.floor(4294967296 / max) * max;
+    var value;
+    do {
+      crypto.getRandomValues(array);
+      value = array[0];
+    } while (value >= limit);
+    return value % max;
+  }
+
+  /* Longest Common Subsequence diff for line-by-line comparison */
+  function lcsDiff(a, b) {
+    var m = a.length;
+    var n = b.length;
+    var dp = [];
+    for (var i = 0; i <= m; i++) {
+      dp.push(new Array(n + 1).fill(0));
+    }
+    for (var ii = 1; ii <= m; ii++) {
+      for (var jj = 1; jj <= n; jj++) {
+        if (a[ii - 1] === b[jj - 1]) {
+          dp[ii][jj] = dp[ii - 1][jj - 1] + 1;
+        } else {
+          dp[ii][jj] = Math.max(dp[ii - 1][jj], dp[ii][jj - 1]);
+        }
+      }
+    }
+    var result = [];
+    var x = m;
+    var y = n;
+    while (x > 0 && y > 0) {
+      if (a[x - 1] === b[y - 1]) {
+        result.unshift({ type: 'unchanged', value: a[x - 1] });
+        x--;
+        y--;
+      } else if (dp[x - 1][y] >= dp[x][y - 1]) {
+        result.unshift({ type: 'removed', value: a[x - 1] });
+        x--;
+      } else {
+        result.unshift({ type: 'added', value: b[y - 1] });
+        y--;
+      }
+    }
+    while (x > 0) {
+      result.unshift({ type: 'removed', value: a[x - 1] });
+      x--;
+    }
+    while (y > 0) {
+      result.unshift({ type: 'added', value: b[y - 1] });
+      y--;
+    }
+    return result;
+  }
+
+  /* Minimal inline markdown parser */
+  function parseInlineMarkdown(text) {
+    var codeSpans = [];
+    var work = String(text).replace(/`([^`]+)`/g, function (match, code) {
+      var idx = codeSpans.length;
+      codeSpans.push(code);
+      return '\u0000CODE' + idx + '\u0000';
+    });
+
+    work = escapeHtml(work);
+
+    work = work.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    work = work.replace(/__([^_]+)__/g, '<strong>$1</strong>');
+    work = work.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    work = work.replace(/_([^_]+)_/g, '<em>$1</em>');
+    work = work.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+    work = work.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1">');
+    work = work.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+
+    work = work.replace(/\u0000CODE(\d+)\u0000/g, function (match, idx) {
+      return '<code>' + escapeHtml(codeSpans[parseInt(idx, 10)]) + '</code>';
+    });
+
+    return work;
+  }
+
+  /* Block-level markdown parser */
+  function parseMarkdown(md) {
+    var lines = String(md).split('\n');
+    var html = [];
+    var i = 0;
+
+    while (i < lines.length) {
+      var line = lines[i];
+
+      if (/^```/.test(line)) {
+        var lang = line.slice(3).trim();
+        var codeLines = [];
+        i++;
+        while (i < lines.length && !/^```/.test(lines[i])) {
+          codeLines.push(lines[i]);
+          i++;
+        }
+        i++;
+        var langClass = lang ? ' class="language-' + escapeHtml(lang) + '"' : '';
+        html.push('<pre><code' + langClass + '>' + escapeHtml(codeLines.join('\n')) + '</code></pre>');
+        continue;
+      }
+
+      var headingMatch = line.match(/^(#{1,6})\s+(.+)$/);
+      if (headingMatch) {
+        var level = headingMatch[1].length;
+        html.push('<h' + level + '>' + parseInlineMarkdown(headingMatch[2]) + '</h' + level + '>');
+        i++;
+        continue;
+      }
+
+      if (/^(\*{3,}|-{3,}|_{3,})$/.test(line.trim())) {
+        html.push('<hr>');
+        i++;
+        continue;
+      }
+
+      if (/^>\s?/.test(line)) {
+        var quoteLines = [];
+        while (i < lines.length && /^>\s?/.test(lines[i])) {
+          quoteLines.push(lines[i].replace(/^>\s?/, ''));
+          i++;
+        }
+        html.push('<blockquote>' + parseInlineMarkdown(quoteLines.join(' ')) + '</blockquote>');
+        continue;
+      }
+
+      if (/^\s*[-*+]\s+/.test(line)) {
+        var uItems = [];
+        while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
+          uItems.push(lines[i].replace(/^\s*[-*+]\s+/, ''));
+          i++;
+        }
+        html.push('<ul>' + uItems.map(function (item) {
+          return '<li>' + parseInlineMarkdown(item) + '</li>';
+        }).join('') + '</ul>');
+        continue;
+      }
+
+      if (/^\s*\d+\.\s+/.test(line)) {
+        var oItems = [];
+        while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+          oItems.push(lines[i].replace(/^\s*\d+\.\s+/, ''));
+          i++;
+        }
+        html.push('<ol>' + oItems.map(function (item) {
+          return '<li>' + parseInlineMarkdown(item) + '</li>';
+        }).join('') + '</ol>');
+        continue;
+      }
+
+      if (line.trim() === '') {
+        i++;
+        continue;
+      }
+
+      var paraLines = [];
+      while (i < lines.length) {
+        var current = lines[i];
+        if (
+          current.trim() === '' ||
+          /^(#{1,6})\s+/.test(current) ||
+          /^```/.test(current) ||
+          /^>\s?/.test(current) ||
+          /^\s*[-*+]\s+/.test(current) ||
+          /^\s*\d+\.\s+/.test(current) ||
+          /^(\*{3,}|-{3,}|_{3,})$/.test(current.trim())
+        ) {
+          break;
+        }
+        paraLines.push(current);
+        i++;
+      }
+      if (paraLines.length) {
+        html.push('<p>' + parseInlineMarkdown(paraLines.join(' ')) + '</p>');
+      }
+    }
+
+    return html.join('\n');
+  }
+
+  /* Color conversion helpers */
+  function hexToRgb(hex) {
+    if (!hex) return null;
+    var cleaned = String(hex).replace('#', '').trim();
+    if (cleaned.length === 3) {
+      cleaned = cleaned.split('').map(function (c) { return c + c; }).join('');
+    }
+    if (cleaned.length !== 6) return null;
+    if (!/^[0-9a-fA-F]{6}$/.test(cleaned)) return null;
+    var r = parseInt(cleaned.slice(0, 2), 16);
+    var g = parseInt(cleaned.slice(2, 4), 16);
+    var b = parseInt(cleaned.slice(4, 6), 16);
+    return { r: r, g: g, b: b };
+  }
+
+  function rgbToHex(r, g, b) {
+    var toHex = function (v) {
+      var clamped = Math.max(0, Math.min(255, Math.round(v)));
+      return clamped.toString(16).padStart(2, '0');
+    };
+    return '#' + toHex(r) + toHex(g) + toHex(b);
+  }
+
+  function rgbToHsl(r, g, b) {
+    var rn = r / 255;
+    var gn = g / 255;
+    var bn = b / 255;
+    var max = Math.max(rn, gn, bn);
+    var min = Math.min(rn, gn, bn);
+    var h = 0;
+    var s = 0;
+    var l = (max + min) / 2;
+
+    if (max !== min) {
+      var d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      switch (max) {
+        case rn: h = ((gn - bn) / d + (gn < bn ? 6 : 0)) / 6; break;
+        case gn: h = ((bn - rn) / d + 2) / 6; break;
+        case bn: h = ((rn - gn) / d + 4) / 6; break;
+      }
+    }
+
+    return {
+      h: Math.round(h * 360),
+      s: Math.round(s * 100),
+      l: Math.round(l * 100)
+    };
+  }
+
+  function hslToRgb(h, s, l) {
+    var hn = (((h % 360) + 360) % 360) / 360;
+    var sn = s / 100;
+    var ln = l / 100;
+    var r, g, b;
+
+    if (sn === 0) {
+      r = g = b = ln;
+    } else {
+      var hue2rgb = function (p, q, t) {
+        if (t < 0) t += 1;
+        if (t > 1) t -= 1;
+        if (t < 1 / 6) return p + (q - p) * 6 * t;
+        if (t < 1 / 2) return q;
+        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+        return p;
+      };
+      var q = ln < 0.5 ? ln * (1 + sn) : ln + sn - ln * sn;
+      var p = 2 * ln - q;
+      r = hue2rgb(p, q, hn + 1 / 3);
+      g = hue2rgb(p, q, hn);
+      b = hue2rgb(p, q, hn - 1 / 3);
+    }
+
+    return {
+      r: Math.round(r * 255),
+      g: Math.round(g * 255),
+      b: Math.round(b * 255)
+    };
+  }
+
+  /* Number base conversion using BigInt for large values */
+  function convertBase(value, fromBase, toBase) {
+    if (!value) return '';
+    var working = String(value).trim();
+    if (!working) return '';
+
+    var sign = '';
+    if (working[0] === '-') {
+      sign = '-';
+      working = working.slice(1);
+    }
+
+    var validators = {
+      2: /^[01]+$/,
+      8: /^[0-7]+$/,
+      10: /^\d+$/,
+      16: /^[0-9a-fA-F]+$/
+    };
+
+    if (!validators[fromBase] || !validators[fromBase].test(working)) {
+      return null;
+    }
+
+    try {
+      var prefix = fromBase === 16 ? '0x' : fromBase === 8 ? '0o' : fromBase === 2 ? '0b' : '';
+      var big = BigInt(prefix + working);
+      return sign + big.toString(toBase).toUpperCase();
+    } catch (error) {
+      return null;
+    }
+  }
+
   /* ========================================================================
      Tool Registry
      ======================================================================== */
 
   var TOOLS = {
 
-    /* --------------------------------------------------------------------
-       JSON Formatter
-       -------------------------------------------------------------------- */
     json_formatter: {
       title: 'JSON Formatter, Validator & Minifier',
       description: 'Beautify, validate, and minify JSON payloads instantly — right in your browser. Choose your indentation, spot syntax errors immediately, and copy the result with a single click.',
@@ -165,9 +460,6 @@
       seo: seoJsonFormatter
     },
 
-    /* --------------------------------------------------------------------
-       Base64
-       -------------------------------------------------------------------- */
     base64: {
       title: 'Base64 Encoder / Decoder',
       description: 'Encode and decode Base64 strings with full UTF-8 support. Perfect for data URLs, API payloads, and binary-safe text transport.',
@@ -176,20 +468,14 @@
       seo: seoBase64
     },
 
-    /* --------------------------------------------------------------------
-       Regex Tester
-       -------------------------------------------------------------------- */
     regex_tester: {
       title: 'Regex Tester',
-      description: 'Test JavaScript regular expressions with live highlighting, match counts, and match groups. Supports the g, i, and m flags.',
+      description: 'Test JavaScript regular expressions with live highlighting, match counts, and match groups. Supports the g, i, m, s, and u flags.',
       badge: 'Regex · Match · Flags',
       render: renderRegexTester,
       seo: seoRegexTester
     },
 
-    /* --------------------------------------------------------------------
-       UUID Generator
-       -------------------------------------------------------------------- */
     uuid_generator: {
       title: 'UUID Generator',
       description: 'Generate cryptographically random v4 UUIDs in bulk. Uses the browser\u2019s built-in crypto.randomUUID() — no network round-trips, no tracking.',
@@ -198,9 +484,6 @@
       seo: seoUuidGenerator
     },
 
-    /* --------------------------------------------------------------------
-       Hash Generator
-       -------------------------------------------------------------------- */
     hash_generator: {
       title: 'SHA-256 & SHA-1 Hash Generator',
       description: 'Compute SHA-256 and SHA-1 digests from any text using the browser\u2019s native Web Crypto API. Every hash is computed locally in your tab.',
@@ -209,9 +492,6 @@
       seo: seoHashGenerator
     },
 
-    /* --------------------------------------------------------------------
-       Timestamp Converter
-       -------------------------------------------------------------------- */
     timestamp_converter: {
       title: 'Unix Timestamp Converter',
       description: 'Convert Unix timestamps to ISO, UTC, and local dates — and convert dates back to Unix seconds with millisecond precision.',
@@ -220,9 +500,6 @@
       seo: seoTimestampConverter
     },
 
-    /* --------------------------------------------------------------------
-       URL Encoder
-       -------------------------------------------------------------------- */
     url_encoder: {
       title: 'URL Encoder / Decoder',
       description: 'Encode and decode URI components safely for query strings, path segments, and redirect URLs using native encodeURIComponent and decodeURIComponent.',
@@ -231,15 +508,60 @@
       seo: seoUrlEncoder
     },
 
-    /* --------------------------------------------------------------------
-       JWT Decoder
-       -------------------------------------------------------------------- */
     jwt_decoder: {
       title: 'JWT Decoder',
       description: 'Decode JSON Web Token headers and payloads locally, inspect standard claims, and check whether the token has expired. Nothing is uploaded.',
       badge: 'JWT · Decode · Inspect',
       render: renderJwtDecoder,
       seo: seoJwtDecoder
+    },
+
+    password_generator: {
+      title: 'Secure Password Generator',
+      description: 'Generate cryptographically secure passwords using the browser\u2019s native crypto.getRandomValues() API. Choose length, character sets, and generate strong passwords in bulk.',
+      badge: 'Password · Crypto · Secure',
+      render: renderPasswordGenerator,
+      seo: seoPasswordGenerator
+    },
+
+    color_converter: {
+      title: 'Color Converter (HEX / RGB / HSL)',
+      description: 'Convert colors between HEX, RGB, and HSL formats with a live preview, native color picker sync, and one-click copy for each format.',
+      badge: 'Color · HEX · RGB · HSL',
+      render: renderColorConverter,
+      seo: seoColorConverter
+    },
+
+    text_diff: {
+      title: 'Text & Code Diff Checker',
+      description: 'Compare two texts or code files line-by-line and highlight added, removed, and unchanged lines. Runs entirely in your browser.',
+      badge: 'Diff · Compare · Lines',
+      render: renderTextDiff,
+      seo: seoTextDiff
+    },
+
+    markdown_preview: {
+      title: 'Markdown Preview & HTML Converter',
+      description: 'Write Markdown and see live HTML output — headings, lists, links, code blocks, and more. Copy the rendered HTML with one click.',
+      badge: 'Markdown · Preview · HTML',
+      render: renderMarkdownPreview,
+      seo: seoMarkdownPreview
+    },
+
+    word_counter: {
+      title: 'Word, Character & Reading Time Counter',
+      description: 'Count words, characters, sentences, paragraphs, and lines in real time — plus estimated reading time at 200 words per minute.',
+      badge: 'Words · Characters · Time',
+      render: renderWordCounter,
+      seo: seoWordCounter
+    },
+
+    base_converter: {
+      title: 'Number Base Converter',
+      description: 'Convert numbers between binary, octal, decimal, and hexadecimal bases live. Handles arbitrarily large values using BigInt.',
+      badge: 'Binary · Octal · Decimal · Hex',
+      render: renderBaseConverter,
+      seo: seoBaseConverter
     }
   };
 
@@ -553,7 +875,8 @@
       var lastIndex = 0;
       var match;
       var guard = 0;
-      var re = new RegExp(regex.source, regex.flags.indexOf('g') !== -1 ? regex.flags : regex.flags + 'g');
+      var flags = regex.flags.indexOf('g') !== -1 ? regex.flags : regex.flags + 'g';
+      var re = new RegExp(regex.source, flags);
       re.lastIndex = 0;
 
       while ((match = re.exec(text)) !== null) {
@@ -603,9 +926,9 @@
         return;
       }
 
-      // Collect matches for the list.
       var allMatches = [];
-      var listRe = new RegExp(regex.source, regex.flags.indexOf('g') !== -1 ? regex.flags : regex.flags + 'g');
+      var listFlags = regex.flags.indexOf('g') !== -1 ? regex.flags : regex.flags + 'g';
+      var listRe = new RegExp(regex.source, listFlags);
       var m;
       var listGuard = 0;
       while ((m = listRe.exec(text)) !== null) {
@@ -1226,7 +1549,6 @@
       if (typeof header.typ === 'string') {
         rows.push({ label: 'Type (typ)', value: header.typ });
       }
-
       if (typeof payload.iss === 'string') {
         rows.push({ label: 'Issuer (iss)', value: payload.iss });
       }
@@ -1307,7 +1629,750 @@
   }
 
   /* ========================================================================
-     SEO Content — one function per tool
+     Tool 9 — Secure Password Generator
+     ======================================================================== */
+
+  function renderPasswordGenerator(root) {
+    root.innerHTML = [
+      '<div class="tool-toolbar">',
+      '  <label for="pw_length">Length: <strong id="pw_length_label">16</strong></label>',
+      '  <input type="range" id="pw_length" min="8" max="64" value="16" style="flex: 1; max-width: 400px; accent-color: var(--color-accent);" aria-label="Password length">',
+      '</div>',
+      '<div class="cluster" style="gap: 20px; margin-bottom: 20px;">',
+      '  <label><input type="checkbox" id="pw_uppercase" checked> Uppercase (A-Z)</label>',
+      '  <label><input type="checkbox" id="pw_lowercase" checked> Lowercase (a-z)</label>',
+      '  <label><input type="checkbox" id="pw_numbers" checked> Numbers (0-9)</label>',
+      '  <label><input type="checkbox" id="pw_symbols" checked> Symbols (!@#$…)</label>',
+      '</div>',
+      '<section class="tool-panel" aria-labelledby="pw_output_label">',
+      '  <div class="tool-panel__header">',
+      '    <h2 class="tool-panel__title" id="pw_output_label">Generated Password</h2>',
+      '    <div class="tool-actions">',
+      '      <button class="btn btn-ghost btn-sm" type="button" id="pw_copy">Copy</button>',
+      '    </div>',
+      '  </div>',
+      '  <div class="tool-panel__body">',
+      '    <div id="pw_output" aria-live="polite" role="status" style="font-family: var(--font-mono); font-size: 1.125rem; padding: 16px; background: var(--color-bg-subtle); border-radius: var(--radius-md); min-height: 60px; word-break: break-all; line-height: 1.6; letter-spacing: 0.02em;"></div>',
+      '  </div>',
+      '</section>',
+      '<div class="tool-toolbar">',
+      '  <button class="btn btn-primary" type="button" id="pw_generate">Generate New Password</button>',
+      '</div>'
+    ].join('\n');
+
+    var lengthInput = qs('#pw_length', root);
+    var lengthLabel = qs('#pw_length_label', root);
+    var upperBox = qs('#pw_uppercase', root);
+    var lowerBox = qs('#pw_lowercase', root);
+    var numberBox = qs('#pw_numbers', root);
+    var symbolBox = qs('#pw_symbols', root);
+    var outputEl = qs('#pw_output', root);
+    var generateBtn = qs('#pw_generate', root);
+    var copyBtn = qs('#pw_copy', root);
+
+    var SETS = {
+      uppercase: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+      lowercase: 'abcdefghijklmnopqrstuvwxyz',
+      numbers: '0123456789',
+      symbols: '!@#$%^&*()_+-=[]{}|;:,.<>?/~'
+    };
+
+    function generate() {
+      var length = parseInt(lengthInput.value, 10);
+      if (isNaN(length) || length < 8) length = 8;
+      if (length > 64) length = 64;
+
+      var pools = [];
+      var allChars = '';
+      if (upperBox.checked) {
+        pools.push(SETS.uppercase);
+        allChars += SETS.uppercase;
+      }
+      if (lowerBox.checked) {
+        pools.push(SETS.lowercase);
+        allChars += SETS.lowercase;
+      }
+      if (numberBox.checked) {
+        pools.push(SETS.numbers);
+        allChars += SETS.numbers;
+      }
+      if (symbolBox.checked) {
+        pools.push(SETS.symbols);
+        allChars += SETS.symbols;
+      }
+
+      if (!pools.length) {
+        outputEl.textContent = 'Select at least one character set.';
+        return;
+      }
+
+      if (!crypto || typeof crypto.getRandomValues !== 'function') {
+        outputEl.textContent = 'Your browser does not support crypto.getRandomValues.';
+        return;
+      }
+
+      var chars = [];
+      // Guarantee at least one from each selected pool
+      for (var p = 0; p < pools.length && chars.length < length; p++) {
+        chars.push(pools[p][secureRandomInt(pools[p].length)]);
+      }
+
+      // Fill the rest randomly
+      while (chars.length < length) {
+        chars.push(allChars[secureRandomInt(allChars.length)]);
+      }
+
+      // Fisher-Yates shuffle
+      for (var i = chars.length - 1; i > 0; i--) {
+        var j = secureRandomInt(i + 1);
+        var tmp = chars[i];
+        chars[i] = chars[j];
+        chars[j] = tmp;
+      }
+
+      outputEl.textContent = chars.slice(0, length).join('');
+    }
+
+    lengthInput.addEventListener('input', function () {
+      lengthLabel.textContent = lengthInput.value;
+      generate();
+    });
+
+    [upperBox, lowerBox, numberBox, symbolBox].forEach(function (box) {
+      box.addEventListener('change', generate);
+    });
+
+    generateBtn.addEventListener('click', generate);
+
+    copyBtn.addEventListener('click', function () {
+      var text = outputEl.textContent;
+      if (!text) return;
+      copyToClipboard(text).then(function (ok) {
+        if (ok) flashCopyButton(copyBtn, 'Copy');
+      });
+    });
+
+    lengthLabel.textContent = lengthInput.value;
+    generate();
+  }
+
+  /* ========================================================================
+     Tool 10 — Color Converter (HEX / RGB / HSL)
+     ======================================================================== */
+
+  function renderColorConverter(root) {
+    root.innerHTML = [
+      '<div class="tool-layout">',
+      '  <section class="tool-panel" aria-labelledby="color_preview_label">',
+      '    <div class="tool-panel__header">',
+      '      <h2 class="tool-panel__title" id="color_preview_label">Color Preview</h2>',
+      '    </div>',
+      '    <div class="tool-panel__body">',
+      '      <div id="color_preview" style="height: 200px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 1.25rem; font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.6); margin-bottom: 16px; background: #5E6AD2;">#5E6AD2</div>',
+      '      <label for="color_picker" style="display: block; font-size: 0.875rem; color: var(--color-text-secondary); margin-bottom: 8px;">Native Color Picker</label>',
+      '      <input type="color" id="color_picker" value="#5e6ad2" style="width: 100%; height: 48px; border: 1px solid var(--color-border); border-radius: var(--radius-md); cursor: pointer; background: transparent;">',
+      '    </div>',
+      '  </section>',
+      '  <section class="tool-panel" aria-labelledby="color_formats_label">',
+      '    <div class="tool-panel__header">',
+      '      <h2 class="tool-panel__title" id="color_formats_label">Formats</h2>',
+      '    </div>',
+      '    <div class="tool-panel__body" style="display: flex; flex-direction: column; gap: 20px;">',
+      '      <div>',
+      '        <label for="color_hex" style="display: block; font-size: 0.875rem; color: var(--color-text-secondary); margin-bottom: 8px;">HEX</label>',
+      '        <div style="display: flex; gap: 8px;">',
+      '          <input type="text" id="color_hex" value="#5E6AD2" spellcheck="false" autocomplete="off" style="flex: 1; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); font-family: var(--font-mono);">',
+      '          <button class="btn btn-secondary btn-sm" type="button" id="color_copy_hex">Copy</button>',
+      '        </div>',
+      '      </div>',
+      '      <div>',
+      '        <label for="color_rgb" style="display: block; font-size: 0.875rem; color: var(--color-text-secondary); margin-bottom: 8px;">RGB</label>',
+      '        <div style="display: flex; gap: 8px;">',
+      '          <input type="text" id="color_rgb" value="rgb(94, 106, 210)" spellcheck="false" autocomplete="off" style="flex: 1; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); font-family: var(--font-mono);">',
+      '          <button class="btn btn-secondary btn-sm" type="button" id="color_copy_rgb">Copy</button>',
+      '        </div>',
+      '      </div>',
+      '      <div>',
+      '        <label for="color_hsl" style="display: block; font-size: 0.875rem; color: var(--color-text-secondary); margin-bottom: 8px;">HSL</label>',
+      '        <div style="display: flex; gap: 8px;">',
+      '          <input type="text" id="color_hsl" value="hsl(233, 58%, 60%)" spellcheck="false" autocomplete="off" style="flex: 1; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); font-family: var(--font-mono);">',
+      '          <button class="btn btn-secondary btn-sm" type="button" id="color_copy_hsl">Copy</button>',
+      '        </div>',
+      '      </div>',
+      '    </div>',
+      '  </section>',
+      '</div>'
+    ].join('\n');
+
+    var preview = qs('#color_preview', root);
+    var picker = qs('#color_picker', root);
+    var hexInput = qs('#color_hex', root);
+    var rgbInput = qs('#color_rgb', root);
+    var hslInput = qs('#color_hsl', root);
+    var copyHexBtn = qs('#color_copy_hex', root);
+    var copyRgbBtn = qs('#color_copy_rgb', root);
+    var copyHslBtn = qs('#color_copy_hsl', root);
+
+    var updatingFrom = null;
+
+    function updateAll(r, g, b) {
+      var hex = rgbToHex(r, g, b);
+      var hsl = rgbToHsl(r, g, b);
+
+      if (updatingFrom !== 'hex') hexInput.value = hex.toUpperCase();
+      if (updatingFrom !== 'rgb') rgbInput.value = 'rgb(' + r + ', ' + g + ', ' + b + ')';
+      if (updatingFrom !== 'hsl') hslInput.value = 'hsl(' + hsl.h + ', ' + hsl.s + '%, ' + hsl.l + '%)';
+      if (updatingFrom !== 'picker') picker.value = hex;
+
+      preview.style.backgroundColor = hex;
+      preview.textContent = hex.toUpperCase();
+    }
+
+    function parseRgbString(value) {
+      var match = value.match(/(\d{1,3})\D+(\d{1,3})\D+(\d{1,3})/);
+      if (!match) return null;
+      var r = parseInt(match[1], 10);
+      var g = parseInt(match[2], 10);
+      var b = parseInt(match[3], 10);
+      if (r > 255 || g > 255 || b > 255) return null;
+      return { r: r, g: g, b: b };
+    }
+
+    function parseHslString(value) {
+      var match = value.match(/(\d+)\D+(\d+)\D+(\d+)/);
+      if (!match) return null;
+      var h = parseInt(match[1], 10);
+      var s = parseInt(match[2], 10);
+      var l = parseInt(match[3], 10);
+      if (s < 0 || s > 100 || l < 0 || l > 100) return null;
+      return { h: h, s: s, l: l };
+    }
+
+    picker.addEventListener('input', function () {
+      updatingFrom = 'picker';
+      var rgb = hexToRgb(picker.value);
+      if (rgb) updateAll(rgb.r, rgb.g, rgb.b);
+      updatingFrom = null;
+    });
+
+    hexInput.addEventListener('input', function () {
+      updatingFrom = 'hex';
+      var rgb = hexToRgb(hexInput.value);
+      if (rgb) updateAll(rgb.r, rgb.g, rgb.b);
+      updatingFrom = null;
+    });
+
+    rgbInput.addEventListener('input', function () {
+      updatingFrom = 'rgb';
+      var rgb = parseRgbString(rgbInput.value);
+      if (rgb) updateAll(rgb.r, rgb.g, rgb.b);
+      updatingFrom = null;
+    });
+
+    hslInput.addEventListener('input', function () {
+      updatingFrom = 'hsl';
+      var hsl = parseHslString(hslInput.value);
+      if (hsl) {
+        var rgb = hslToRgb(hsl.h, hsl.s, hsl.l);
+        updateAll(rgb.r, rgb.g, rgb.b);
+      }
+      updatingFrom = null;
+    });
+
+    copyHexBtn.addEventListener('click', function () {
+      copyToClipboard(hexInput.value).then(function (ok) {
+        if (ok) flashCopyButton(copyHexBtn, 'Copy');
+      });
+    });
+
+    copyRgbBtn.addEventListener('click', function () {
+      copyToClipboard(rgbInput.value).then(function (ok) {
+        if (ok) flashCopyButton(copyRgbBtn, 'Copy');
+      });
+    });
+
+    copyHslBtn.addEventListener('click', function () {
+      copyToClipboard(hslInput.value).then(function (ok) {
+        if (ok) flashCopyButton(copyHslBtn, 'Copy');
+      });
+    });
+
+    // Initialize from picker value
+    updatingFrom = 'picker';
+    var initial = hexToRgb(picker.value);
+    if (initial) updateAll(initial.r, initial.g, initial.b);
+    updatingFrom = null;
+  }
+
+  /* ========================================================================
+     Tool 11 — Text & Code Diff Checker
+     ======================================================================== */
+
+  function renderTextDiff(root) {
+    root.innerHTML = [
+      '<div class="tool-layout">',
+      '  <section class="tool-panel" aria-labelledby="diff_original_label">',
+      '    <div class="tool-panel__header">',
+      '      <h2 class="tool-panel__title" id="diff_original_label">Original</h2>',
+      '      <div class="tool-actions">',
+      '        <button class="btn btn-ghost btn-sm" type="button" id="diff_clear_original">Clear</button>',
+      '      </div>',
+      '    </div>',
+      '    <div class="tool-panel__body">',
+      '      <label class="sr-only" for="diff_original">Original text</label>',
+      '      <textarea id="diff_original" class="tool-textarea" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste the original text or code here…"></textarea>',
+      '    </div>',
+      '  </section>',
+      '  <section class="tool-panel" aria-labelledby="diff_modified_label">',
+      '    <div class="tool-panel__header">',
+      '      <h2 class="tool-panel__title" id="diff_modified_label">Modified</h2>',
+      '      <div class="tool-actions">',
+      '        <button class="btn btn-ghost btn-sm" type="button" id="diff_clear_modified">Clear</button>',
+      '      </div>',
+      '    </div>',
+      '    <div class="tool-panel__body">',
+      '      <label class="sr-only" for="diff_modified">Modified text</label>',
+      '      <textarea id="diff_modified" class="tool-textarea" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste the modified text or code here…"></textarea>',
+      '    </div>',
+      '  </section>',
+      '</div>',
+      '<div class="tool-toolbar">',
+      '  <button class="btn btn-primary" type="button" id="diff_compare">Compare</button>',
+      '  <button class="btn btn-secondary" type="button" id="diff_swap">Swap</button>',
+      '</div>',
+      '<section class="tool-panel" aria-labelledby="diff_output_label">',
+      '  <div class="tool-panel__header">',
+      '    <h2 class="tool-panel__title" id="diff_output_label">Diff</h2>',
+      '    <div class="tool-actions">',
+      '      <span class="badge" id="diff_summary">0 changes</span>',
+      '    </div>',
+      '  </div>',
+      '  <div class="tool-panel__body">',
+      '    <div id="diff_output" style="font-family: var(--font-mono); font-size: 0.875rem; line-height: 1.6; overflow-x: auto; min-height: 120px;"></div>',
+      '  </div>',
+      '</section>'
+    ].join('\n');
+
+    var originalInput = qs('#diff_original', root);
+    var modifiedInput = qs('#diff_modified', root);
+    var compareBtn = qs('#diff_compare', root);
+    var swapBtn = qs('#diff_swap', root);
+    var clearOriginalBtn = qs('#diff_clear_original', root);
+    var clearModifiedBtn = qs('#diff_clear_modified', root);
+    var outputEl = qs('#diff_output', root);
+    var summaryEl = qs('#diff_summary', root);
+
+    function renderDiff(diff) {
+      if (!diff.length) {
+        return '<div style="color: var(--color-text-tertiary);">Both inputs are empty.</div>';
+      }
+
+      var added = 0;
+      var removed = 0;
+      for (var i = 0; i < diff.length; i++) {
+        if (diff[i].type === 'added') added++;
+        else if (diff[i].type === 'removed') removed++;
+      }
+
+      if (added === 0 && removed === 0) {
+        summaryEl.textContent = 'No differences';
+        return '<div style="color: var(--color-success);">Texts are identical — ' + diff.length + ' line' + (diff.length === 1 ? '' : 's') + ' matched.</div>';
+      }
+
+      summaryEl.textContent = '+' + added + ' / −' + removed;
+
+      return diff.map(function (item) {
+        if (item.type === 'added') {
+          return '<div style="background: rgba(22, 163, 74, 0.12); color: var(--color-success); padding: 2px 10px; border-left: 3px solid var(--color-success);"><span style="opacity:0.6;">+</span> ' + escapeHtml(item.value) + '</div>';
+        } else if (item.type === 'removed') {
+          return '<div style="background: rgba(220, 38, 38, 0.12); color: var(--color-danger); padding: 2px 10px; border-left: 3px solid var(--color-danger); text-decoration: line-through; opacity: 0.85;"><span style="opacity:0.6;">−</span> ' + escapeHtml(item.value) + '</div>';
+        } else {
+          return '<div style="padding: 2px 10px; color: var(--color-text-secondary); border-left: 3px solid transparent;"><span style="opacity:0.5;">&nbsp;</span> ' + escapeHtml(item.value) + '</div>';
+        }
+      }).join('');
+    }
+
+    function compare() {
+      var originalLines = originalInput.value === '' ? [] : originalInput.value.split('\n');
+      var modifiedLines = modifiedInput.value === '' ? [] : modifiedInput.value.split('\n');
+
+      if (originalLines.length > 1000 || modifiedLines.length > 1000) {
+        summaryEl.textContent = 'Too large';
+        outputEl.innerHTML = '<div style="color: var(--color-warning);">Input is too large. Please limit to 1000 lines per side.</div>';
+        return;
+      }
+
+      var diff = lcsDiff(originalLines, modifiedLines);
+      outputEl.innerHTML = renderDiff(diff);
+    }
+
+    compareBtn.addEventListener('click', compare);
+
+    swapBtn.addEventListener('click', function () {
+      var tmp = originalInput.value;
+      originalInput.value = modifiedInput.value;
+      modifiedInput.value = tmp;
+      compare();
+    });
+
+    clearOriginalBtn.addEventListener('click', function () {
+      originalInput.value = '';
+      originalInput.focus();
+    });
+
+    clearModifiedBtn.addEventListener('click', function () {
+      modifiedInput.value = '';
+      modifiedInput.focus();
+    });
+
+    var debouncedCompare = debounce(compare, 300);
+    originalInput.addEventListener('input', debouncedCompare);
+    modifiedInput.addEventListener('input', debouncedCompare);
+
+    compare();
+  }
+
+  /* ========================================================================
+     Tool 12 — Markdown Preview
+     ======================================================================== */
+
+  function renderMarkdownPreview(root) {
+    root.innerHTML = [
+      '<div class="tool-layout">',
+      '  <section class="tool-panel" aria-labelledby="md_input_label">',
+      '    <div class="tool-panel__header">',
+      '      <h2 class="tool-panel__title" id="md_input_label">Markdown</h2>',
+      '      <div class="tool-actions">',
+      '        <button class="btn btn-ghost btn-sm" type="button" id="md_clear">Clear</button>',
+      '      </div>',
+      '    </div>',
+      '    <div class="tool-panel__body">',
+      '      <label class="sr-only" for="md_input">Markdown input</label>',
+      '      <textarea id="md_input" class="tool-textarea" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="# Hello World&#10;&#10;This is **bold** and *italic* text.&#10;&#10;- List item 1&#10;- List item 2&#10;&#10;[Link](https://example.com)&#10;&#10;```js&#10;console.log(\'hi\');&#10;```"></textarea>',
+      '    </div>',
+      '  </section>',
+      '  <section class="tool-panel" aria-labelledby="md_preview_label">',
+      '    <div class="tool-panel__header">',
+      '      <h2 class="tool-panel__title" id="md_preview_label">Preview</h2>',
+      '      <div class="tool-actions">',
+      '        <button class="btn btn-secondary btn-sm" type="button" id="md_tab_preview">Preview</button>',
+      '        <button class="btn btn-secondary btn-sm" type="button" id="md_tab_html">HTML</button>',
+      '        <button class="btn btn-ghost btn-sm" type="button" id="md_copy_html">Copy HTML</button>',
+      '      </div>',
+      '    </div>',
+      '    <div class="tool-panel__body">',
+      '      <div id="md_preview" class="prose" style="min-height: 300px; overflow: auto;"></div>',
+      '      <pre id="md_html" style="display: none; min-height: 300px; overflow: auto; font-family: var(--font-mono); font-size: 0.8125rem; margin: 0; white-space: pre-wrap; word-break: break-word; color: var(--color-text);"></pre>',
+      '    </div>',
+      '  </section>',
+      '</div>'
+    ].join('\n');
+
+    var inputEl = qs('#md_input', root);
+    var previewEl = qs('#md_preview', root);
+    var htmlEl = qs('#md_html', root);
+    var tabPreviewBtn = qs('#md_tab_preview', root);
+    var tabHtmlBtn = qs('#md_tab_html', root);
+    var copyHtmlBtn = qs('#md_copy_html', root);
+    var clearBtn = qs('#md_clear', root);
+
+    var currentHtml = '';
+    var currentMode = 'preview';
+
+    function setTab(mode) {
+      currentMode = mode;
+      if (mode === 'preview') {
+        previewEl.style.display = 'block';
+        htmlEl.style.display = 'none';
+        tabPreviewBtn.className = 'btn btn-primary btn-sm';
+        tabHtmlBtn.className = 'btn btn-secondary btn-sm';
+      } else {
+        previewEl.style.display = 'none';
+        htmlEl.style.display = 'block';
+        tabPreviewBtn.className = 'btn btn-secondary btn-sm';
+        tabHtmlBtn.className = 'btn btn-primary btn-sm';
+      }
+    }
+
+    function render() {
+      var markdown = inputEl.value;
+      if (!markdown.trim()) {
+        previewEl.innerHTML = '<p style="color: var(--color-text-tertiary);">Start typing markdown above to see the preview.</p>';
+        htmlEl.textContent = '';
+        currentHtml = '';
+        return;
+      }
+
+      var html = parseMarkdown(markdown);
+      currentHtml = html;
+      previewEl.innerHTML = html;
+      htmlEl.textContent = html;
+    }
+
+    tabPreviewBtn.addEventListener('click', function () { setTab('preview'); });
+    tabHtmlBtn.addEventListener('click', function () { setTab('html'); });
+
+    copyHtmlBtn.addEventListener('click', function () {
+      if (!currentHtml) return;
+      copyToClipboard(currentHtml).then(function (ok) {
+        if (ok) flashCopyButton(copyHtmlBtn, 'Copy HTML');
+      });
+    });
+
+    clearBtn.addEventListener('click', function () {
+      inputEl.value = '';
+      render();
+      inputEl.focus();
+    });
+
+    var debouncedRender = debounce(render, 200);
+    inputEl.addEventListener('input', debouncedRender);
+
+    setTab('preview');
+    render();
+  }
+
+  /* ========================================================================
+     Tool 13 — Word Counter
+     ======================================================================== */
+
+  function renderWordCounter(root) {
+    root.innerHTML = [
+      '<section class="tool-panel" aria-labelledby="wc_input_label">',
+      '  <div class="tool-panel__header">',
+      '    <h2 class="tool-panel__title" id="wc_input_label">Text</h2>',
+      '    <div class="tool-actions">',
+      '      <button class="btn btn-ghost btn-sm" type="button" id="wc_clear">Clear</button>',
+      '    </div>',
+      '  </div>',
+      '  <div class="tool-panel__body">',
+      '    <label class="sr-only" for="wc_input">Text to analyze</label>',
+      '    <textarea id="wc_input" class="tool-textarea" spellcheck="false" placeholder="Start typing or paste your text here…" style="min-height: 240px;"></textarea>',
+      '  </div>',
+      '</section>',
+      '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 24px;">',
+      '  <div style="padding: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface);">',
+      '    <div style="font-size: 0.75rem; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.08em;">Words</div>',
+      '    <div id="wc_words" style="font-size: 1.75rem; font-weight: 700; margin-top: 4px;">0</div>',
+      '  </div>',
+      '  <div style="padding: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface);">',
+      '    <div style="font-size: 0.75rem; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.08em;">Characters</div>',
+      '    <div id="wc_chars" style="font-size: 1.75rem; font-weight: 700; margin-top: 4px;">0</div>',
+      '  </div>',
+      '  <div style="padding: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface);">',
+      '    <div style="font-size: 0.75rem; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.08em;">No spaces</div>',
+      '    <div id="wc_chars_no_spaces" style="font-size: 1.75rem; font-weight: 700; margin-top: 4px;">0</div>',
+      '  </div>',
+      '  <div style="padding: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface);">',
+      '    <div style="font-size: 0.75rem; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.08em;">Sentences</div>',
+      '    <div id="wc_sentences" style="font-size: 1.75rem; font-weight: 700; margin-top: 4px;">0</div>',
+      '  </div>',
+      '  <div style="padding: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface);">',
+      '    <div style="font-size: 0.75rem; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.08em;">Paragraphs</div>',
+      '    <div id="wc_paragraphs" style="font-size: 1.75rem; font-weight: 700; margin-top: 4px;">0</div>',
+      '  </div>',
+      '  <div style="padding: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface);">',
+      '    <div style="font-size: 0.75rem; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.08em;">Lines</div>',
+      '    <div id="wc_lines" style="font-size: 1.75rem; font-weight: 700; margin-top: 4px;">0</div>',
+      '  </div>',
+      '  <div style="padding: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface);">',
+      '    <div style="font-size: 0.75rem; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.08em;">Reading time</div>',
+      '    <div id="wc_reading_time" style="font-size: 1.75rem; font-weight: 700; margin-top: 4px;">0 min</div>',
+      '  </div>',
+      '</div>'
+    ].join('\n');
+
+    var inputEl = qs('#wc_input', root);
+    var wordsEl = qs('#wc_words', root);
+    var charsEl = qs('#wc_chars', root);
+    var charsNoSpacesEl = qs('#wc_chars_no_spaces', root);
+    var sentencesEl = qs('#wc_sentences', root);
+    var paragraphsEl = qs('#wc_paragraphs', root);
+    var linesEl = qs('#wc_lines', root);
+    var readingTimeEl = qs('#wc_reading_time', root);
+    var clearBtn = qs('#wc_clear', root);
+
+    function countWords(text) {
+      if (!text || !text.trim()) return 0;
+      return text.trim().split(/\s+/).filter(function (w) { return w.length > 0; }).length;
+    }
+
+    function countSentences(text) {
+      if (!text || !text.trim()) return 0;
+      var matches = text.match(/[.!?]+\s|[.!?]+$/g);
+      if (!matches) {
+        // If there's text with no punctuation, treat it as one sentence
+        return text.trim() ? 1 : 0;
+      }
+      return matches.length;
+    }
+
+    function countParagraphs(text) {
+      if (!text || !text.trim()) return 0;
+      return text.split(/\n\s*\n+/).filter(function (p) { return p.trim().length > 0; }).length;
+    }
+
+    function countLines(text) {
+      if (!text) return 0;
+      return text.split('\n').length;
+    }
+
+    function update() {
+      var text = inputEl.value;
+
+      var words = countWords(text);
+      var chars = text.length;
+      var charsNoSpaces = text.replace(/\s/g, '').length;
+      var sentences = countSentences(text);
+      var paragraphs = countParagraphs(text);
+      var lines = countLines(text);
+
+      var readingMinutes = words === 0 ? 0 : Math.ceil(words / 200);
+      var readingLabel;
+      if (words === 0) {
+        readingLabel = '0 min';
+      } else if (readingMinutes === 1) {
+        readingLabel = '1 min';
+      } else {
+        readingLabel = readingMinutes + ' min';
+      }
+
+      wordsEl.textContent = words.toLocaleString();
+      charsEl.textContent = chars.toLocaleString();
+      charsNoSpacesEl.textContent = charsNoSpaces.toLocaleString();
+      sentencesEl.textContent = sentences.toLocaleString();
+      paragraphsEl.textContent = paragraphs.toLocaleString();
+      linesEl.textContent = lines.toLocaleString();
+      readingTimeEl.textContent = readingLabel;
+    }
+
+    inputEl.addEventListener('input', update);
+
+    clearBtn.addEventListener('click', function () {
+      inputEl.value = '';
+      update();
+      inputEl.focus();
+    });
+
+    update();
+  }
+
+  /* ========================================================================
+     Tool 14 — Number Base Converter
+     ======================================================================== */
+
+  function renderBaseConverter(root) {
+    root.innerHTML = [
+      '<div class="tool-layout">',
+      '  <section class="tool-panel" aria-labelledby="base_2_label">',
+      '    <div class="tool-panel__header">',
+      '      <h2 class="tool-panel__title" id="base_2_label">Binary <span class="badge">base 2</span></h2>',
+      '    </div>',
+      '    <div class="tool-panel__body">',
+      '      <label class="sr-only" for="base_2">Binary value</label>',
+      '      <input type="text" id="base_2" placeholder="1010" spellcheck="false" autocomplete="off" style="width:100%; padding:12px; border:1px solid var(--color-border); border-radius:var(--radius-md); background:var(--color-surface); font-family:var(--font-mono); font-size:1rem;">',
+      '    </div>',
+      '  </section>',
+      '  <section class="tool-panel" aria-labelledby="base_8_label">',
+      '    <div class="tool-panel__header">',
+      '      <h2 class="tool-panel__title" id="base_8_label">Octal <span class="badge">base 8</span></h2>',
+      '    </div>',
+      '    <div class="tool-panel__body">',
+      '      <label class="sr-only" for="base_8">Octal value</label>',
+      '      <input type="text" id="base_8" placeholder="12" spellcheck="false" autocomplete="off" style="width:100%; padding:12px; border:1px solid var(--color-border); border-radius:var(--radius-md); background:var(--color-surface); font-family:var(--font-mono); font-size:1rem;">',
+      '    </div>',
+      '  </section>',
+      '  <section class="tool-panel" aria-labelledby="base_10_label">',
+      '    <div class="tool-panel__header">',
+      '      <h2 class="tool-panel__title" id="base_10_label">Decimal <span class="badge">base 10</span></h2>',
+      '    </div>',
+      '    <div class="tool-panel__body">',
+      '      <label class="sr-only" for="base_10">Decimal value</label>',
+      '      <input type="text" id="base_10" placeholder="10" spellcheck="false" autocomplete="off" style="width:100%; padding:12px; border:1px solid var(--color-border); border-radius:var(--radius-md); background:var(--color-surface); font-family:var(--font-mono); font-size:1rem;">',
+      '    </div>',
+      '  </section>',
+      '  <section class="tool-panel" aria-labelledby="base_16_label">',
+      '    <div class="tool-panel__header">',
+      '      <h2 class="tool-panel__title" id="base_16_label">Hexadecimal <span class="badge">base 16</span></h2>',
+      '    </div>',
+      '    <div class="tool-panel__body">',
+      '      <label class="sr-only" for="base_16">Hexadecimal value</label>',
+      '      <input type="text" id="base_16" placeholder="A" spellcheck="false" autocomplete="off" style="width:100%; padding:12px; border:1px solid var(--color-border); border-radius:var(--radius-md); background:var(--color-surface); font-family:var(--font-mono); font-size:1rem;">',
+      '    </div>',
+      '  </section>',
+      '</div>',
+      '<div class="tool-toolbar">',
+      '  <button class="btn btn-secondary" type="button" id="base_clear">Clear All</button>',
+      '</div>'
+    ].join('\n');
+
+    var inputs = {
+      2: qs('#base_2', root),
+      8: qs('#base_8', root),
+      10: qs('#base_10', root),
+      16: qs('#base_16', root)
+    };
+
+    var clearBtn = qs('#base_clear', root);
+
+    var updatingFrom = null;
+
+    function updateAll(sourceBase) {
+      var sourceValue = inputs[sourceBase].value;
+      if (!sourceValue.trim()) {
+        Object.keys(inputs).forEach(function (base) {
+          if (parseInt(base, 10) !== sourceBase) {
+            inputs[base].value = '';
+          }
+        });
+        return;
+      }
+
+      var valid = convertBase(sourceValue, sourceBase, sourceBase);
+      if (valid === null) {
+        inputs[sourceBase].style.borderColor = 'var(--color-danger)';
+        Object.keys(inputs).forEach(function (base) {
+          if (parseInt(base, 10) !== sourceBase) {
+            inputs[base].value = '';
+          }
+        });
+        return;
+      }
+
+      inputs[sourceBase].style.borderColor = '';
+
+      Object.keys(inputs).forEach(function (base) {
+        var baseNum = parseInt(base, 10);
+        if (baseNum === sourceBase) return;
+        var converted = convertBase(sourceValue, sourceBase, baseNum);
+        inputs[base].value = converted === null ? '' : converted;
+      });
+    }
+
+    Object.keys(inputs).forEach(function (base) {
+      var baseNum = parseInt(base, 10);
+      inputs[base].addEventListener('input', function () {
+        updatingFrom = baseNum;
+        updateAll(baseNum);
+        updatingFrom = null;
+      });
+    });
+
+    clearBtn.addEventListener('click', function () {
+      Object.keys(inputs).forEach(function (base) {
+        inputs[base].value = '';
+        inputs[base].style.borderColor = '';
+      });
+      inputs[2].focus();
+    });
+
+    // Pre-fill with example
+    inputs[10].value = '10';
+    updateAll(10);
+  }
+
+  /* ========================================================================
+     SEO content — existing 8 tools
      ======================================================================== */
 
   function seoJsonFormatter() {
@@ -1344,8 +2409,6 @@
       '  <p>Yes. The entire tool is a static HTML page with vanilla JavaScript. Once loaded, it works offline with no network requests.</p>',
       '  <h4>Does it support JSON5 or comments?</h4>',
       '  <p>No. This tool validates against the strict JSON specification (RFC 8259). Trailing commas and comments are not valid JSON and will be reported as errors.</p>',
-      '  <h4>Does it escape HTML or special characters?</h4>',
-      '  <p>No. The formatter is not an HTML sanitizer. Strings inside the JSON are preserved exactly as they appear. If you need to escape HTML, run the output through a dedicated escaping tool after formatting.</p>',
       '</div>'
     ].join('\n');
   }
@@ -1551,7 +2614,7 @@
       '  <h4>Why does my timestamp say 1970?</h4>',
       '  <p>A timestamp of <code>0</code> means the Unix epoch itself — January 1, 1970, 00:00:00 UTC. A timestamp of <code>1</code> is one second later. Negative timestamps (if your input allows it) correspond to dates before 1970.</p>',
       '  <h4>What is the year 2038 problem?</h4>',
-      '  <p>On 32-bit systems, timestamps were often stored in a signed 32-bit integer, which overflows on January 19, 2038. Modern 64-bit systems and browsers have no such limit — this tool supports any date JavaScript can represent (over ±275,000 years).</p>',
+      '  <p>On 32-bit systems, timestamps were often stored in a signed 32-bit integer, which overflows on January 19, 2038. Modern 64-bit systems and browsers have no such limit — this tool supports any date JavaScript can represent.</p>',
       '  <h4>How do timezones affect Unix timestamps?</h4>',
       '  <p>They don\u2019t. A Unix timestamp is always in UTC. Only the human-readable display changes based on your timezone. This is why timestamps are the correct way to store time in databases.</p>',
       '  <h4>Can I convert negative timestamps?</h4>',
@@ -1661,6 +2724,316 @@
   }
 
   /* ========================================================================
+     SEO content — 6 new tools
+     ======================================================================== */
+
+  function seoPasswordGenerator() {
+    return [
+      '<div class="prose">',
+      '  <h2>About the Password Generator</h2>',
+      '  <p>The Password Generator creates strong, random passwords using the browser\u2019s built-in <code>crypto.getRandomValues()</code> API — the same cryptographically secure random number generator (CSPRNG) used by your operating system for encryption keys. Every password is generated locally in your browser; nothing is sent to any server, logged, or stored.</p>',
+      '',
+      '  <h3>How to use it</h3>',
+      '  <ol>',
+      '    <li>Adjust the <strong>Length</strong> slider (8 to 64 characters).</li>',
+      '    <li>Toggle the character sets you want: Uppercase, Lowercase, Numbers, Symbols.</li>',
+      '    <li>Click <strong>Generate New Password</strong>.</li>',
+      '    <li>Use <strong>Copy</strong> to copy the password to your clipboard.</li>',
+      '  </ol>',
+      '',
+      '  <h3>What makes a password strong?</h3>',
+      '  <p>Password strength comes down to <strong>entropy</strong> — the number of bits of randomness in the password. Entropy is calculated as <code>length × log₂(character_pool_size)</code>. A 16-character password using all four character classes has roughly 104 bits of entropy, far beyond what current hardware can brute-force.</p>',
+      '  <p>The formula shows why length beats complexity: a 20-character password of only lowercase letters (94 bits) is stronger than an 8-character password of all four classes (52 bits). Longer is almost always better.</p>',
+      '',
+      '  <h3>Character pool sizes</h3>',
+      '  <table>',
+      '    <thead><tr><th>Character set</th><th>Pool size</th></tr></thead>',
+      '    <tbody>',
+      '      <tr><td>Lowercase (a-z)</td><td>26</td></tr>',
+      '      <tr><td>Uppercase (A-Z)</td><td>26</td></tr>',
+      '      <tr><td>Numbers (0-9)</td><td>10</td></tr>',
+      '      <tr><td>Symbols (!@#$%…)</td><td>32</td></tr>',
+      '      <tr><td>All four combined</td><td>94</td></tr>',
+      '    </tbody>',
+      '  </table>',
+      '',
+      '  <h3>Is my password safe?</h3>',
+      '  <p>Yes. The password is generated entirely in your browser using <code>crypto.getRandomValues()</code>. No network request is made, nothing is logged, and nothing is stored. You can even disconnect from the internet and the tool will keep working.</p>',
+      '',
+      '  <h3>Frequently asked questions</h3>',
+      '  <h4>Why use crypto.getRandomValues instead of Math.random?</h4>',
+      '  <p><code>Math.random()</code> is not cryptographically secure. It is predictable and should never be used for security-sensitive randomness. <code>crypto.getRandomValues()</code> uses the operating system\u2019s CSPRNG — the same source of randomness used for TLS session keys and encryption.</p>',
+      '  <h4>What if I uncheck all character sets?</h4>',
+      '  <p>The generator will show an error and refuse to produce a password. At least one character set must be selected.</p>',
+      '  <h4>Do you store or log my password?</h4>',
+      '  <p>No. The password exists only in your browser tab. When you close or refresh the page, it\u2019s gone. There is no server, no database, and no logging.</p>',
+      '  <h4>How long should my password be?</h4>',
+      '  <p>Modern recommendations: at least 12 characters for standard accounts, 16+ for important accounts (email, banking), and 20+ for password manager master passwords. Length matters far more than complexity.</p>',
+      '  <h4>Should I use a password manager?</h4>',
+      '  <p>Yes. Every password should be unique. A password manager lets you use strong, random passwords for every account without having to remember them — you only need to remember the master password.</p>',
+      '</div>'
+    ].join('\n');
+  }
+
+  function seoColorConverter() {
+    return [
+      '<div class="prose">',
+      '  <h2>About the Color Converter</h2>',
+      '  <p>Colors are represented in CSS and design tools in three main formats: HEX, RGB, and HSL. This tool converts between all three with a live preview and native color picker sync — copy any format with one click.</p>',
+      '',
+      '  <h3>How to use it</h3>',
+      '  <ol>',
+      '    <li>Use the <strong>Native Color Picker</strong> to pick a color visually, or type into any of the three format inputs.</li>',
+      '    <li>The preview box updates live.</li>',
+      '    <li>All three format inputs stay in sync automatically.</li>',
+      '    <li>Click <strong>Copy</strong> next to any format to copy that value.</li>',
+      '  </ol>',
+      '',
+      '  <h3>HEX vs. RGB vs. HSL</h3>',
+      '  <table>',
+      '    <thead><tr><th>Format</th><th>Example</th><th>Best for</th></tr></thead>',
+      '    <tbody>',
+      '      <tr><td>HEX</td><td><code>#5E6AD2</code></td><td>Compact CSS values, design specs, sharing palettes</td></tr>',
+      '      <tr><td>RGB</td><td><code>rgb(94, 106, 210)</code></td><td>Programmatic manipulation, alpha transparency (<code>rgba()</code>)</td></tr>',
+      '      <tr><td>HSL</td><td><code>hsl(233, 58%, 60%)</code></td><td>Creating color harmonies, adjusting lightness/saturation independently</td></tr>',
+      '    </tbody>',
+      '  </table>',
+      '',
+      '  <h3>Understanding HSL</h3>',
+      '  <p>HSL decomposes a color into three intuitive components:</p>',
+      '  <ul>',
+      '    <li><strong>Hue (H)</strong> — the color wheel position (0–360°). Red is 0°, green is 120°, blue is 240°.</li>',
+      '    <li><strong>Saturation (S)</strong> — how vivid the color is (0–100%). 0% is grayscale, 100% is fully saturated.</li>',
+      '    <li><strong>Lightness (L)</strong> — how bright the color is (0–100%). 0% is black, 50% is the pure hue, 100% is white.</li>',
+      '  </ul>',
+      '  <p>HSL makes building color systems easier because you can keep hue constant and vary lightness to create tints and shades — a technique that is much harder in HEX or RGB.</p>',
+      '',
+      '  <h3>Is my data safe?</h3>',
+      '  <p>Yes. All conversion happens in your browser. Nothing is sent to any server, no history is stored.</p>',
+      '',
+      '  <h3>Frequently asked questions</h3>',
+      '  <h4>Do you support 3-digit HEX?</h4>',
+      '  <p>Yes. <code>#abc</code> is expanded to <code>#aabbcc</code> when parsed. The output always uses the 6-digit form.</p>',
+      '  <h4>Do you support alpha (transparency)?</h4>',
+      '  <p>Not currently. This tool works with opaque colors only. If you need transparency, add an alpha channel manually (<code>rgba(r, g, b, 0.5)</code> or <code>#rrggbbaa</code>).</p>',
+      '  <h4>Why do some HSL values differ by 1?</h4>',
+      '  <p>HEX and RGB work with discrete 8-bit channels, while HSL works with continuous hue/saturation/lightness. Rounding between the two can shift values by 1 in edge cases. This is expected behavior.</p>',
+      '  <h4>Which format should I use in CSS?</h4>',
+      '  <p>Any of them — all are valid CSS. Use HEX for short literal colors, RGB when you need alpha (rgba), and HSL when you plan to programmatically adjust the color (e.g., generate a lighter hover state).</p>',
+      '</div>'
+    ].join('\n');
+  }
+
+  function seoTextDiff() {
+    return [
+      '<div class="prose">',
+      '  <h2>About the Text &amp; Code Diff Checker</h2>',
+      '  <p>This tool compares two texts or code files line-by-line and highlights what was added, what was removed, and what stayed the same. It uses the <strong>Longest Common Subsequence (LCS)</strong> algorithm — the same algorithm underlying Git\u2019s <code>git diff</code>.</p>',
+      '',
+      '  <h3>How to use it</h3>',
+      '  <ol>',
+      '    <li>Paste the original text into the <strong>Original</strong> panel.</li>',
+      '    <li>Paste the modified text into the <strong>Modified</strong> panel.</li>',
+      '    <li>Click <strong>Compare</strong> (or just wait — comparison happens live as you type).</li>',
+      '    <li>Review the diff: green lines were added, red lines were removed, uncolored lines are unchanged.</li>',
+      '    <li>Use <strong>Swap</strong> to reverse the comparison direction.</li>',
+      '  </ol>',
+      '',
+      '  <h3>Reading the diff</h3>',
+      '  <ul>',
+      '    <li><strong>Green (+) lines</strong> — present in the modified text but not the original.</li>',
+      '    <li><strong>Red (−) lines</strong> — present in the original text but not the modified.</li>',
+      '    <li><strong>Uncolored lines</strong> — identical in both texts.</li>',
+      '  </ul>',
+      '  <p>The summary badge at the top shows total additions and removals (e.g., <code>+3 / −2</code>).</p>',
+      '',
+      '  <h3>When to use a diff</h3>',
+      '  <ul>',
+      '    <li><strong>Code review</strong> — compare two versions of a file before merging.</li>',
+      '    <li><strong>Document editing</strong> — see exactly what changed between two drafts.</li>',
+      '    <li><strong>Configuration drift</strong> — compare a production config with a staging config.</li>',
+      '    <li><strong>Understanding a bug</strong> — diff a working version against a broken one.</li>',
+      '  </ul>',
+      '',
+      '  <h3>How the algorithm works</h3>',
+      '  <p>The Longest Common Subsequence algorithm finds the longest sequence of lines that appears in both texts, in the same order. Lines not in this sequence are marked as added or removed depending on which side they came from. LCS produces minimal diffs — the fewest possible changes — which is why it is used by every modern version control system.</p>',
+      '',
+      '  <h3>Is my data safe?</h3>',
+      '  <p>Yes. The comparison runs entirely in your browser. Neither text is sent anywhere, logged, or stored.</p>',
+      '',
+      '  <h3>Frequently asked questions</h3>',
+      '  <h4>Is there a size limit?</h4>',
+      '  <p>This tool caps each side at 1,000 lines to keep the LCS computation fast. That covers the vast majority of code review scenarios. For larger files, use a dedicated diff tool.</p>',
+      '  <h4>Does it support word-level diffs?</h4>',
+      '  <p>No — this tool compares at the line level. Word-level diffing is a separate and more complex problem.</p>',
+      '  <h4>Why does my diff look different from GitHub\u2019s?</h4>',
+      '  <p>GitHub uses a more sophisticated diff algorithm (Myers) that optimizes for human readability in some edge cases. The LCS approach used here produces equally valid diffs but may occasionally choose a different alignment when multiple valid minimizations exist.</p>',
+      '  <h4>Can I diff binary files?</h4>',
+      '  <p>No. This tool compares text only. Binary files require a different approach (hex diff, or dedicated binary diff tools).</p>',
+      '</div>'
+    ].join('\n');
+  }
+
+  function seoMarkdownPreview() {
+    return [
+      '<div class="prose">',
+      '  <h2>About the Markdown Preview</h2>',
+      '  <p>Markdown is a lightweight markup language that converts plain text into HTML. It is used everywhere: GitHub READMEs, documentation sites, Slack messages, and Notion pages. This tool renders Markdown to HTML in real time using a pure Vanilla JS parser — no external libraries, no server round-trips.</p>',
+      '',
+      '  <h3>How to use it</h3>',
+      '  <ol>',
+      '    <li>Type or paste Markdown into the left panel.</li>',
+      '    <li>The right panel updates live with the rendered HTML preview.</li>',
+      '    <li>Click <strong>HTML</strong> to view the raw HTML source.</li>',
+      '    <li>Click <strong>Copy HTML</strong> to copy the rendered HTML to your clipboard.</li>',
+      '  </ol>',
+      '',
+      '  <h3>Supported syntax</h3>',
+      '  <table>',
+      '    <thead><tr><th>Element</th><th>Markdown</th><th>Result</th></tr></thead>',
+      '    <tbody>',
+      '      <tr><td>Heading 1</td><td><code># Title</code></td><td>&lt;h1&gt;Title&lt;/h1&gt;</td></tr>',
+      '      <tr><td>Heading 2</td><td><code>## Subtitle</code></td><td>&lt;h2&gt;Subtitle&lt;/h2&gt;</td></tr>',
+      '      <tr><td>Bold</td><td><code>**text**</code></td><td>&lt;strong&gt;text&lt;/strong&gt;</td></tr>',
+      '      <tr><td>Italic</td><td><code>*text*</code></td><td>&lt;em&gt;text&lt;/em&gt;</td></tr>',
+      '      <tr><td>Inline code</td><td><code>`code`</code></td><td>&lt;code&gt;code&lt;/code&gt;</td></tr>',
+      '      <tr><td>Link</td><td><code>[text](url)</code></td><td>&lt;a href="url"&gt;text&lt;/a&gt;</td></tr>',
+      '      <tr><td>Image</td><td><code>![alt](url)</code></td><td>&lt;img src="url" alt="alt"&gt;</td></tr>',
+      '      <tr><td>Unordered list</td><td><code>- item</code></td><td>&lt;ul&gt;&lt;li&gt;item&lt;/li&gt;&lt;/ul&gt;</td></tr>',
+      '      <tr><td>Ordered list</td><td><code>1. item</code></td><td>&lt;ol&gt;&lt;li&gt;item&lt;/li&gt;&lt;/ol&gt;</td></tr>',
+      '      <tr><td>Blockquote</td><td><code>&gt; quote</code></td><td>&lt;blockquote&gt;quote&lt;/blockquote&gt;</td></tr>',
+      '      <tr><td>Code block</td><td>``` fence ```</td><td>&lt;pre&gt;&lt;code&gt;…&lt;/code&gt;&lt;/pre&gt;</td></tr>',
+      '      <tr><td>Horizontal rule</td><td><code>---</code></td><td>&lt;hr&gt;</td></tr>',
+      '    </tbody>',
+      '  </table>',
+      '',
+      '  <h3>Why Markdown?</h3>',
+      '  <p>Markdown was designed with one principle: a Markdown file should be readable as plain text, even before it is rendered. This makes it ideal for documentation, note-taking, and anything that will be edited by multiple people. Unlike HTML, Markdown source is easy to scan visually, and unlike WYSIWYG editors, Markdown is version-control friendly — every change shows up cleanly in a diff.</p>',
+      '',
+      '  <h3>Is my data safe?</h3>',
+      '  <p>Yes. Everything happens in your browser. Nothing is uploaded or stored. The parser is pure JavaScript — no external libraries, no tracking, no network requests.</p>',
+      '',
+      '  <h3>Frequently asked questions</h3>',
+      '  <h4>Does it support tables?</h4>',
+      '  <p>Not currently. GFM (GitHub Flavored Markdown) tables are a syntax extension. If you need tables, use HTML or a dedicated Markdown library.</p>',
+      '  <h4>Does it support nested lists?</h4>',
+      '  <p>No — this parser handles single-level lists only. Nested list support requires a more sophisticated parser (usually stateful and recursive).</p>',
+      '  <h4>Does it render raw HTML?</h4>',
+      '  <p>No. HTML in your Markdown input is escaped and rendered as text, not interpreted as HTML. This is a safety feature — it prevents XSS if you copy the rendered output into a page. If you need raw HTML passthrough, use a dedicated library.</p>',
+      '  <h4>Is it CommonMark-compliant?</h4>',
+      '  <p>No. This is a simplified Markdown parser that handles the most common syntax. For strict CommonMark compliance (including edge cases like reference links and HTML blocks), use a full library like <code>marked</code> or <code>markdown-it</code> in your own projects.</p>',
+      '</div>'
+    ].join('\n');
+  }
+
+  function seoWordCounter() {
+    return [
+      '<div class="prose">',
+      '  <h2>About the Word Counter</h2>',
+      '  <p>The Word Counter analyzes any text in real time and reports word count, character count (with and without spaces), sentence count, paragraph count, line count, and estimated reading time. Everything happens locally in your browser — nothing is uploaded, logged, or stored.</p>',
+      '',
+      '  <h3>How to use it</h3>',
+      '  <ol>',
+      '    <li>Type or paste your text into the panel.</li>',
+      '    <li>All statistics update live as you type.</li>',
+      '    <li>Use <strong>Clear</strong> to reset the text.</li>',
+      '  </ol>',
+      '',
+      '  <h3>How statistics are calculated</h3>',
+      '  <ul>',
+      '    <li><strong>Words</strong> — sequences of non-whitespace characters separated by spaces, tabs, or newlines.</li>',
+      '    <li><strong>Characters</strong> — every character in the text, including spaces and punctuation.</li>',
+      '    <li><strong>Characters (no spaces)</strong> — the text with all whitespace removed, then counted.</li>',
+      '    <li><strong>Sentences</strong> — counted by occurrences of <code>.</code>, <code>!</code>, and <code>?</code>. If text has no terminal punctuation, it counts as one sentence.</li>',
+      '    <li><strong>Paragraphs</strong> — blocks of text separated by blank lines.</li>',
+      '    <li><strong>Lines</strong> — number of newline-separated lines.</li>',
+      '    <li><strong>Reading time</strong> — word count divided by 200 words per minute, rounded up.</li>',
+      '  </ul>',
+      '',
+      '  <h3>Why word count matters</h3>',
+      '  <ul>',
+      '    <li><strong>SEO</strong> — search engines use content length as a quality signal. Most ranking articles target 1,500–2,500 words.</li>',
+      '    <li><strong>Social media</strong> — Twitter/X has a 280-character limit, LinkedIn headlines cap around 70 characters, Meta descriptions around 160 characters.</li>',
+      '    <li><strong>Academic writing</strong> — essays, theses, and journal submissions have strict word limits that must be honored.</li>',
+      '    <li><strong>Reading time</strong> — blog posts typically target 5–8 minutes of reading time for optimal engagement.</li>',
+      '    <li><strong>Voice-over scripts</strong> — a 200-word script runs about 1 minute at normal speaking pace.</li>',
+      '  </ul>',
+      '',
+      '  <h3>How reading time is calculated</h3>',
+      '  <p>Reading time uses the widely accepted average of 200 words per minute for adult English reading. This is a conservative estimate — average reading speed for informative text is 200–250 wpm, while technical content is often slower (100–150 wpm) due to diagrams and code.</p>',
+      '',
+      '  <h3>Is my data safe?</h3>',
+      '  <p>Yes. All counting happens in your browser. Your text is never transmitted, logged, or stored. You can even close your network connection and the tool will keep working.</p>',
+      '',
+      '  <h3>Frequently asked questions</h3>',
+      '  <h4>Does it count emoji as characters?</h4>',
+      '  <p>Yes. Each emoji is one character. Compound emoji (like family emoji with zero-width joiners) count as multiple characters depending on how they are stored — this matches the behavior of most word processors.</p>',
+      '  <h4>Why do different tools give different word counts?</h4>',
+      '  <p>Different word processors handle hyphenated words, numbers, and contractions differently. This tool counts any sequence of non-whitespace characters as a word — the same rule used by Microsoft Word and Google Docs.</p>',
+      '  <h4>Can I count characters in a specific selection?</h4>',
+      '  <p>Not currently — the counter analyzes the full text. Paste only the text you want counted into the panel.</p>',
+      '  <h4>Is there a size limit?</h4>',
+      '  <p>No hard limit. The tool handles text up to the memory limits of your browser tab — typically tens of megabytes.</p>',
+      '</div>'
+    ].join('\n');
+  }
+
+  function seoBaseConverter() {
+    return [
+      '<div class="prose">',
+      '  <h2>About the Number Base Converter</h2>',
+      '  <p>This tool converts numbers between the four number bases you will encounter most often in computer science: <strong>binary (base 2)</strong>, <strong>octal (base 8)</strong>, <strong>decimal (base 10)</strong>, and <strong>hexadecimal (base 16)</strong>. Type into any field and the other three update instantly.</p>',
+      '',
+      '  <h3>How to use it</h3>',
+      '  <ol>',
+      '    <li>Type a number into any of the four fields.</li>',
+      '    <li>The other three update live.</li>',
+      '    <li>Invalid characters for a base are rejected immediately.</li>',
+      '    <li>Use <strong>Clear All</strong> to reset.</li>',
+      '  </ol>',
+      '',
+      '  <h3>Common bases explained</h3>',
+      '  <table>',
+      '    <thead><tr><th>Base</th><th>Name</th><th>Digits used</th><th>Typical use</th></tr></thead>',
+      '    <tbody>',
+      '      <tr><td>2</td><td>Binary</td><td>0, 1</td><td>CPU registers, bitwise operations, network protocols</td></tr>',
+      '      <tr><td>8</td><td>Octal</td><td>0–7</td><td>File permissions (Unix), legacy systems</td></tr>',
+      '      <tr><td>10</td><td>Decimal</td><td>0–9</td><td>Human-readable numbers, everyday computation</td></tr>',
+      '      <tr><td>16</td><td>Hexadecimal</td><td>0–9, A–F</td><td>Memory addresses, color codes, byte values</td></tr>',
+      '    </tbody>',
+      '  </table>',
+      '',
+      '  <h3>Why each base exists</h3>',
+      '  <p><strong>Binary</strong> is the language of computers. Every bit is a 0 or 1, and everything in a CPU — registers, memory, instructions — is manipulated at this level.</p>',
+      '  <p><strong>Octal</strong> exists because three binary bits map to exactly one octal digit. It was historically used in computing for exactly the same reason hexadecimal is used today. Its main modern use is Unix file permissions (e.g., <code>chmod 755</code>).</p>',
+      '  <p><strong>Decimal</strong> is the base humans use. Whenever you see a "number" in normal life, it is decimal.</p>',
+      '  <p><strong>Hexadecimal</strong> exists because four binary bits map to exactly one hex digit. This makes hex ideal for representing byte values — one byte is exactly two hex digits. It is used for memory addresses, hex colors in CSS (<code>#FF0000</code>), and binary dumps.</p>',
+      '',
+      '  <h3>Conversions to memorize</h3>',
+      '  <ul>',
+      '    <li><code>0xFF</code> = <code>255</code> = <code>0b11111111</code> = <code>0o377</code></li>',
+      '    <li><code>0x10</code> = <code>16</code> = <code>0b10000</code> = <code>0o20</code></li>',
+      '    <li><code>0x100</code> = <code>256</code> = <code>0b100000000</code> = <code>0o400</code></li>',
+      '    <li><code>0xFFFF</code> = <code>65535</code> = <code>0b1111111111111111</code> = <code>0o177777</code></li>',
+      '  </ul>',
+      '',
+      '  <h3>Is my data safe?</h3>',
+      '  <p>Yes. All conversion happens locally in your browser. No numbers are sent anywhere, no history is stored.</p>',
+      '',
+      '  <h3>Frequently asked questions</h3>',
+      '  <h4>Does it support decimals?</h4>',
+      '  <p>No — this tool converts integer values only. For fractional parts, you would need a floating-point converter.</p>',
+      '  <h4>Can it handle very large numbers?</h4>',
+      '  <p>Yes. This tool uses JavaScript\u2019s <code>BigInt</code> type, which supports arbitrarily large integers. Numbers larger than 2<sup>53</sup> (which would lose precision with regular JavaScript numbers) are handled correctly.</p>',
+      '  <h4>Are negative numbers supported?</h4>',
+      '  <p>Yes. A leading <code>-</code> is preserved and the sign is applied to all four bases.</p>',
+      '  <h4>What happens if I type an invalid digit?</h4>',
+      '  <p>The field is highlighted red and the other fields are cleared. For example, typing <code>2</code> into the binary field is invalid (binary only allows 0 and 1).</p>',
+      '</div>'
+    ].join('\n');
+  }
+
+  /* ========================================================================
      Init
      ======================================================================== */
 
@@ -1669,14 +3042,12 @@
     var toolId = (params.get('tool') || 'json_formatter').toLowerCase().trim();
     var tool = TOOLS[toolId] || TOOLS.json_formatter;
 
-    // Update document metadata
     document.title = tool.title + ' — CS Dev Platform';
     var metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
       metaDesc.setAttribute('content', tool.description);
     }
 
-    // Update page header
     var badgeEl = document.getElementById('tool-badge');
     if (badgeEl) badgeEl.textContent = tool.badge;
 
@@ -1686,7 +3057,6 @@
     var descEl = document.getElementById('tool-description');
     if (descEl) descEl.textContent = tool.description;
 
-    // Render tool UI
     var rootEl = document.getElementById('tool-root');
     if (rootEl) {
       rootEl.innerHTML = '';
@@ -1702,7 +3072,6 @@
       }
     }
 
-    // Render SEO section
     var seoEl = document.getElementById('tool-seo');
     if (seoEl) {
       try {
