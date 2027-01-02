@@ -183,6 +183,49 @@
       "description": "Arrow functions, destructuring, promises, async/await, modules, and the rest of modern JS.",
       "category": "CS Guide",
       "tags": ["javascript", "es6", "es2020", "async", "promises", "modules", "cheatsheet"]
+    } ,
+    {
+      "title": "Object-Oriented Programming (OOP) Concepts",
+      "url": "guide_template.html?guide=oop_concepts",
+      "description": "Encapsulation, abstraction, inheritance, and polymorphism explained with clear code examples.",
+      "category": "CS Guide",
+      "tags": ["oop", "object oriented", "encapsulation", "inheritance", "polymorphism", "classes"]
+    },
+    {
+      "title": "Sorting & Searching Algorithms Cheat Sheet",
+      "url": "guide_template.html?guide=sorting_searching",
+      "description": "Linear search, binary search, bubble, merge, and quick sort with complexity tables and code.",
+      "category": "CS Guide",
+      "tags": ["sorting", "searching", "binary search", "merge sort", "quick sort", "algorithms"]
+    },
+    {
+      "title": "Networking & TCP/IP Fundamentals",
+      "url": "guide_template.html?guide=networking_basics",
+      "description": "OSI vs TCP/IP model, TCP vs UDP, DNS resolution, HTTPS handshake, and ports explained.",
+      "category": "CS Guide",
+      "tags": ["networking", "tcp", "udp", "ip", "dns", "osi", "http", "https"]
+    },
+    {
+      "title": "SOLID Design Principles",
+      "url": "guide_template.html?guide=solid_principles",
+      "description": "The five SOLID principles of clean object-oriented design with before-and-after examples.",
+      "category": "CS Guide",
+      "tags": ["solid", "design patterns", "clean code", "architecture", "oop", "principles"]
+    },
+    {
+      "title": "Linux Command Line Cheat Sheet",
+      "url": "guide_template.html?guide=linux_commands",
+      "description": "Essential Linux commands for file navigation, permissions, processes, grep, and networking.",
+      "category": "CS Guide",
+      "tags": ["linux", "bash", "cli", "terminal", "commands", "chmod", "grep"]
+    },
+    {
+      "title": "Web Security & OWASP Top 10 Basics",
+      "url": "guide_template.html?guide=web_security",
+      "description": "Understand XSS, SQL injection, CSRF, CORS, password hashing, and how to prevent them.",
+      "category": "CS Guide",
+      "tags": ["security", "owasp", "xss", "sql injection", "csrf", "cors", "https"]
     }
+
   ]
 }
