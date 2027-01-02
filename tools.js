@@ -562,7 +562,56 @@
       badge: 'Binary · Octal · Decimal · Hex',
       render: renderBaseConverter,
       seo: seoBaseConverter
+    },
+
+         subnet_calculator: {
+      title: 'IPv4 Subnet & CIDR Calculator',
+      description: 'Calculate network address, broadcast address, subnet mask, wildcard mask, usable host range, and total host count from any IPv4 address and CIDR prefix.',
+      badge: 'IPv4 · Subnet · CIDR',
+      render: renderSubnetCalculator,
+      seo: seoSubnetCalculator
+    },
+
+    sql_formatter: {
+      title: 'SQL Query Formatter & Minifier',
+      description: 'Format SQL queries with uppercase keywords and clean indentation, or minify them into a compact single-line statement for logs and scripts.',
+      badge: 'SQL · Format · Minify',
+      render: renderSqlFormatter,
+      seo: seoSqlFormatter
+    },
+
+    csv_to_json: {
+      title: 'CSV ↔ JSON Converter',
+      description: 'Convert between CSV and JSON bidirectionally. Supports comma, semicolon, and tab delimiters, quoted fields, and a header-row toggle.',
+      badge: 'CSV · JSON · Convert',
+      render: renderCsvToJson,
+      seo: seoCsvToJson
+    },
+
+    code_minifier: {
+      title: 'CSS & JavaScript Minifier',
+      description: 'Safely strip comments and unnecessary whitespace from CSS or JavaScript — see exactly how many bytes you save before deploying.',
+      badge: 'CSS · JS · Minify',
+      render: renderCodeMinifier,
+      seo: seoCodeMinifier
+    },
+
+    cron_explainer: {
+      title: 'Cron Expression Parser & Explainer',
+      description: 'Parse standard 5-field cron expressions into clear human-readable English, validate field ranges, and try common presets with one click.',
+      badge: 'Cron · Parse · Explain',
+      render: renderCronExplainer,
+      seo: seoCronExplainer
+    },
+
+    lorem_generator: {
+      title: 'Lorem Ipsum Generator',
+      description: 'Generate paragraphs, sentences, or words of Lorem Ipsum placeholder text, with optional classic opening and one-click copy.',
+      badge: 'Lorem · Ipsum · Dummy',
+      render: renderLoremGenerator,
+      seo: seoLoremGenerator
     }
+
   };
 
   /* ========================================================================
@@ -2371,6 +2420,1143 @@
     updateAll(10);
   }
 
+    /* ========================================================================
+     Tool 15 — IPv4 Subnet & CIDR Calculator
+     ======================================================================== */
+
+  function renderSubnetCalculator(root) {
+    root.innerHTML = [
+      '<div class="tool-panel" style="margin-bottom: 24px;">',
+      '  <div class="tool-panel__header">',
+      '    <h2 class="tool-panel__title">Subnet Input</h2>',
+      '  </div>',
+      '  <div class="tool-panel__body">',
+      '    <div class="cluster" style="gap: 12px; align-items: flex-end;">',
+      '      <div style="flex: 1; min-width: 200px;">',
+      '        <label for="sn_ip" style="display: block; font-size: 0.8125rem; color: var(--color-text-secondary); margin-bottom: 6px;">IPv4 address</label>',
+      '        <input type="text" id="sn_ip" value="192.168.1.100" spellcheck="false" autocomplete="off" style="width:100%; padding:10px 12px; border:1px solid var(--color-border); border-radius:var(--radius-md); background:var(--color-surface); font-family:var(--font-mono);">',
+      '      </div>',
+      '      <div style="width: 150px;">',
+      '        <label for="sn_prefix" style="display: block; font-size: 0.8125rem; color: var(--color-text-secondary); margin-bottom: 6px;">CIDR prefix</label>',
+      '        <div style="display: flex; align-items: center; gap: 4px;">',
+      '          <span style="font-family:var(--font-mono); color: var(--color-text-tertiary); font-size: 1.125rem;">/</span>',
+      '          <input type="number" id="sn_prefix" value="24" min="0" max="32" style="flex: 1; padding:10px 12px; border:1px solid var(--color-border); border-radius:var(--radius-md); background:var(--color-surface); font-family:var(--font-mono);">',
+      '        </div>',
+      '      </div>',
+      '    </div>',
+      '    <div id="sn_error" style="margin-top: 12px; color: var(--color-danger); font-size: 0.8125rem; min-height: 1.25em;"></div>',
+      '  </div>',
+      '</div>',
+      '<section class="tool-panel" aria-labelledby="sn_result_label">',
+      '  <div class="tool-panel__header">',
+      '    <h2 class="tool-panel__title" id="sn_result_label">Result</h2>',
+      '    <div class="tool-actions">',
+      '      <button class="btn btn-ghost btn-sm" type="button" id="sn_copy">Copy</button>',
+      '    </div>',
+      '  </div>',
+      '  <div class="tool-panel__body">',
+      '    <div id="sn_output" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px;" aria-live="polite" role="status"></div>',
+      '  </div>',
+      '</section>'
+    ].join('\n');
+
+    var ipInput = qs('#sn_ip', root);
+    var prefixInput = qs('#sn_prefix', root);
+    var errorEl = qs('#sn_error', root);
+    var outputEl = qs('#sn_output', root);
+    var copyBtn = qs('#sn_copy', root);
+
+    var currentResult = null;
+
+    function parseIpv4(str) {
+      var parts = String(str).trim().split('.');
+      if (parts.length !== 4) return null;
+      var nums = [];
+      for (var i = 0; i < 4; i++) {
+        if (!/^\d{1,3}$/.test(parts[i])) return null;
+        var n = parseInt(parts[i], 10);
+        if (n < 0 || n > 255) return null;
+        nums.push(n);
+      }
+      return ((nums[0] << 24) | (nums[1] << 16) | (nums[2] << 8) | nums[3]) >>> 0;
+    }
+
+    function intToIp(n) {
+      n = n >>> 0;
+      return [(n >>> 24) & 0xFF, (n >>> 16) & 0xFF, (n >>> 8) & 0xFF, n & 0xFF].join('.');
+    }
+
+    function prefixToMask(prefix) {
+      if (prefix === 0) return 0;
+      return ((0xFFFFFFFF << (32 - prefix)) >>> 0);
+    }
+
+    function compute() {
+      var ipStr = ipInput.value.trim();
+      var prefixStr = prefixInput.value.trim();
+
+      var slashIdx = ipStr.indexOf('/');
+      if (slashIdx !== -1 && slashIdx < ipStr.length - 1) {
+        var inlinePrefix = ipStr.slice(slashIdx + 1).trim();
+        if (/^\d+$/.test(inlinePrefix)) {
+          ipStr = ipStr.slice(0, slashIdx).trim();
+          prefixStr = inlinePrefix;
+          prefixInput.value = inlinePrefix;
+        }
+      }
+
+      if (!ipStr) {
+        errorEl.textContent = 'Enter an IPv4 address.';
+        outputEl.innerHTML = '';
+        currentResult = null;
+        return;
+      }
+
+      var ip = parseIpv4(ipStr);
+      if (ip === null) {
+        errorEl.textContent = 'Invalid IPv4 address. Use four octets from 0 to 255, e.g. 192.168.1.100.';
+        outputEl.innerHTML = '';
+        currentResult = null;
+        return;
+      }
+
+      var prefix = parseInt(prefixStr, 10);
+      if (isNaN(prefix) || prefix < 0 || prefix > 32) {
+        errorEl.textContent = 'CIDR prefix must be an integer from 0 to 32.';
+        outputEl.innerHTML = '';
+        currentResult = null;
+        return;
+      }
+
+      errorEl.textContent = '';
+
+      var mask = prefixToMask(prefix);
+      var wildcard = (~mask) >>> 0;
+      var network = (ip & mask) >>> 0;
+      var broadcast = (ip | wildcard) >>> 0;
+
+      var totalIps = Math.pow(2, 32 - prefix);
+      var usable;
+      var firstUsable;
+      var lastUsable;
+
+      if (prefix === 32) {
+        usable = 1;
+        firstUsable = network;
+        lastUsable = network;
+      } else if (prefix === 31) {
+        usable = 2;
+        firstUsable = network;
+        lastUsable = broadcast;
+      } else {
+        usable = totalIps - 2;
+        firstUsable = (network + 1) >>> 0;
+        lastUsable = (broadcast - 1) >>> 0;
+      }
+
+      var rows = [
+        { label: 'Network address', value: intToIp(network) + '/' + prefix },
+        { label: 'Broadcast address', value: intToIp(broadcast) },
+        { label: 'Subnet mask', value: intToIp(mask) },
+        { label: 'Wildcard mask', value: intToIp(wildcard) },
+        { label: 'First usable host', value: intToIp(firstUsable) },
+        { label: 'Last usable host', value: intToIp(lastUsable) },
+        { label: 'Total usable hosts', value: usable.toLocaleString('en-US') },
+        { label: 'Total addresses', value: totalIps.toLocaleString('en-US') }
+      ];
+
+      outputEl.innerHTML = rows.map(function (row) {
+        return '<div style="padding: 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md);">' +
+          '<div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-tertiary); margin-bottom: 4px;">' + escapeHtml(row.label) + '</div>' +
+          '<div style="font-family: var(--font-mono); font-size: 0.95rem; font-weight: 600; word-break: break-all;">' + escapeHtml(row.value) + '</div>' +
+          '</div>';
+      }).join('');
+
+      currentResult = rows.map(function (row) {
+        return row.label + ': ' + row.value;
+      }).join('\n');
+    }
+
+    var debouncedCompute = debounce(compute, 150);
+    ipInput.addEventListener('input', debouncedCompute);
+    prefixInput.addEventListener('input', debouncedCompute);
+
+    copyBtn.addEventListener('click', function () {
+      if (!currentResult) return;
+      copyToClipboard(currentResult).then(function (ok) {
+        if (ok) flashCopyButton(copyBtn, 'Copy');
+      });
+    });
+
+    compute();
+  }
+
+  /* ========================================================================
+     Tool 16 — SQL Query Formatter & Minifier
+     ======================================================================== */
+
+  function renderSqlFormatter(root) {
+    root.innerHTML = [
+      '<div class="tool-layout">',
+      '  <section class="tool-panel" aria-labelledby="sql_input_label">',
+      '    <div class="tool-panel__header">',
+      '      <h2 class="tool-panel__title" id="sql_input_label">Input SQL</h2>',
+      '      <div class="tool-actions">',
+      '        <button class="btn btn-ghost btn-sm" type="button" id="sql_clear">Clear</button>',
+      '      </div>',
+      '    </div>',
+      '    <div class="tool-panel__body">',
+      '      <label class="sr-only" for="sql_input">SQL input</label>',
+      '      <textarea id="sql_input" class="tool-textarea" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="select id, name, email from users where active = 1 and created_at &gt; \'2024-01-01\' order by name" style="min-height: 220px;"></textarea>',
+      '    </div>',
+      '  </section>',
+      '  <section class="tool-panel" aria-labelledby="sql_output_label">',
+      '    <div class="tool-panel__header">',
+      '      <h2 class="tool-panel__title" id="sql_output_label">Output</h2>',
+      '      <div class="tool-actions">',
+      '        <button class="btn btn-ghost btn-sm" type="button" id="sql_copy">Copy</button>',
+      '      </div>',
+      '    </div>',
+      '    <div class="tool-panel__body">',
+      '      <div class="tool-output" id="sql_output" aria-live="polite" role="status" style="min-height: 220px; white-space: pre; overflow-x: auto;"></div>',
+      '    </div>',
+      '  </section>',
+      '</div>',
+      '<div class="tool-toolbar">',
+      '  <button class="btn btn-primary" type="button" id="sql_format">Format</button>',
+      '  <button class="btn btn-secondary" type="button" id="sql_minify">Minify</button>',
+      '</div>'
+    ].join('\n');
+
+    var inputEl = qs('#sql_input', root);
+    var outputEl = qs('#sql_output', root);
+    var formatBtn = qs('#sql_format', root);
+    var minifyBtn = qs('#sql_minify', root);
+    var copyBtn = qs('#sql_copy', root);
+    var clearBtn = qs('#sql_clear', root);
+
+    var KEYWORDS = [
+      'SELECT', 'FROM', 'WHERE', 'INNER JOIN', 'LEFT JOIN', 'RIGHT JOIN',
+      'LEFT OUTER JOIN', 'RIGHT OUTER JOIN', 'FULL OUTER JOIN', 'CROSS JOIN',
+      'JOIN', 'GROUP BY', 'ORDER BY', 'HAVING', 'LIMIT', 'OFFSET',
+      'UNION ALL', 'UNION', 'INSERT INTO', 'VALUES', 'UPDATE', 'SET',
+      'DELETE FROM', 'CREATE TABLE', 'ALTER TABLE', 'DROP TABLE',
+      'PRIMARY KEY', 'FOREIGN KEY', 'REFERENCES', 'INDEX', 'AS',
+      'AND', 'OR', 'ON', 'IN', 'NOT', 'NULL', 'IS', 'LIKE', 'BETWEEN',
+      'CASE', 'WHEN', 'THEN', 'ELSE', 'END', 'ASC', 'DESC', 'DISTINCT',
+      'COUNT', 'SUM', 'AVG', 'MIN', 'MAX', 'BY'
+    ];
+    var SORTED_KEYWORDS = KEYWORDS.slice().sort(function (a, b) { return b.length - a.length; });
+    var NEWLINE_KEYWORDS = [
+      'SELECT', 'FROM', 'WHERE', 'INNER JOIN', 'LEFT JOIN', 'RIGHT JOIN',
+      'LEFT OUTER JOIN', 'RIGHT OUTER JOIN', 'FULL OUTER JOIN', 'CROSS JOIN',
+      'JOIN', 'GROUP BY', 'ORDER BY', 'HAVING', 'LIMIT', 'OFFSET',
+      'UNION ALL', 'UNION', 'INSERT INTO', 'VALUES', 'UPDATE', 'SET', 'DELETE FROM'
+    ];
+
+    function formatSql(raw) {
+      var s = String(raw);
+
+      var strings = [];
+      s = s.replace(/'[^']*'/g, function (match) {
+        var idx = strings.length;
+        strings.push(match);
+        return '\u0000STR' + idx + '\u0000';
+      });
+
+      s = s.replace(/\s+/g, ' ').trim();
+      if (!s) return '';
+
+      SORTED_KEYWORDS.forEach(function (kw) {
+        var re = new RegExp('\\b' + kw.replace(/\s+/g, '\\s+') + '\\b', 'gi');
+        s = s.replace(re, kw);
+      });
+
+      NEWLINE_KEYWORDS.forEach(function (kw) {
+        var re = new RegExp('\\s+(' + kw.replace(/\s+/g, '\\s+') + ')\\b', 'g');
+        s = s.replace(re, '\n$1');
+      });
+
+      s = s.replace(/^\n+/, '');
+      s = s.replace(/\n+/g, '\n');
+
+      var lines = s.split('\n');
+      var result = [];
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i].trim();
+        if (!line) continue;
+        var isMajor = NEWLINE_KEYWORDS.some(function (kw) {
+          var re = new RegExp('^' + kw.replace(/\s+/g, '\\s+') + '\\b');
+          return re.test(line);
+        });
+        result.push(isMajor ? line : '  ' + line);
+      }
+      s = result.join('\n');
+
+      s = s.replace(/\u0000STR(\d+)\u0000/g, function (match, idx) {
+        return strings[parseInt(idx, 10)];
+      });
+
+      return s;
+    }
+
+    function minifySql(raw) {
+      var strings = [];
+      var work = String(raw).replace(/'[^']*'/g, function (match) {
+        var idx = strings.length;
+        strings.push(match);
+        return '\u0000STR' + idx + '\u0000';
+      });
+
+      work = work
+        .replace(/--[^\n]*/g, ' ')
+        .replace(/\/\*[\s\S]*?\*\//g, ' ')
+        .replace(/\s+/g, ' ')
+        .replace(/\s*([,;()=<>!])\s*/g, '$1')
+        .trim();
+
+      work = work.replace(/\u0000STR(\d+)\u0000/g, function (match, idx) {
+        return strings[parseInt(idx, 10)];
+      });
+
+      return work;
+    }
+
+    function showResult(text) {
+      outputEl.textContent = text || '(empty)';
+    }
+
+    formatBtn.addEventListener('click', function () {
+      showResult(formatSql(inputEl.value));
+    });
+
+    minifyBtn.addEventListener('click', function () {
+      showResult(minifySql(inputEl.value));
+    });
+
+    copyBtn.addEventListener('click', function () {
+      var text = outputEl.textContent;
+      if (!text || text === '(empty)') return;
+      copyToClipboard(text).then(function (ok) {
+        if (ok) flashCopyButton(copyBtn, 'Copy');
+      });
+    });
+
+    clearBtn.addEventListener('click', function () {
+      inputEl.value = '';
+      outputEl.textContent = '';
+      inputEl.focus();
+    });
+  }
+
+  /* ========================================================================
+     Tool 17 — CSV ↔ JSON Converter
+     ======================================================================== */
+
+  function renderCsvToJson(root) {
+    root.innerHTML = [
+      '<div class="tool-toolbar">',
+      '  <button class="btn btn-primary" type="button" id="cj_mode_csv">CSV → JSON</button>',
+      '  <button class="btn btn-secondary" type="button" id="cj_mode_json">JSON → CSV</button>',
+      '</div>',
+      '<div class="tool-panel" style="margin-bottom: 24px;">',
+      '  <div class="tool-panel__header">',
+      '    <h2 class="tool-panel__title">Options</h2>',
+      '  </div>',
+      '  <div class="tool-panel__body">',
+      '    <div class="cluster">',
+      '      <label for="cj_delimiter">Delimiter:</label>',
+      '      <select id="cj_delimiter" aria-label="Delimiter">',
+      '        <option value="," selected>Comma (,)</option>',
+      '        <option value=";">Semicolon (;)</option>',
+      '        <option value="\t">Tab</option>',
+      '      </select>',
+      '      <label><input type="checkbox" id="cj_header" checked> First row is a header</label>',
+      '    </div>',
+      '  </div>',
+      '</div>',
+      '<div class="tool-layout">',
+      '  <section class="tool-panel" aria-labelledby="cj_input_label">',
+      '    <div class="tool-panel__header">',
+      '      <h2 class="tool-panel__title" id="cj_input_label">Input</h2>',
+      '      <div class="tool-actions">',
+      '        <button class="btn btn-ghost btn-sm" type="button" id="cj_clear">Clear</button>',
+      '      </div>',
+      '    </div>',
+      '    <div class="tool-panel__body">',
+      '      <label class="sr-only" for="cj_input">Input</label>',
+      '      <textarea id="cj_input" class="tool-textarea" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="name,age&#10;Alice,30&#10;Bob,25" style="min-height: 220px;"></textarea>',
+      '    </div>',
+      '  </section>',
+      '  <section class="tool-panel" aria-labelledby="cj_output_label">',
+      '    <div class="tool-panel__header">',
+      '      <h2 class="tool-panel__title" id="cj_output_label">Output</h2>',
+      '      <div class="tool-actions">',
+      '        <button class="btn btn-ghost btn-sm" type="button" id="cj_copy">Copy</button>',
+      '      </div>',
+      '    </div>',
+      '    <div class="tool-panel__body">',
+      '      <div class="tool-output" id="cj_output" aria-live="polite" role="status" style="min-height: 220px; white-space: pre; overflow-x: auto;"></div>',
+      '    </div>',
+      '  </section>',
+      '</div>',
+      '<div class="tool-toolbar">',
+      '  <button class="btn btn-primary" type="button" id="cj_convert">Convert</button>',
+      '</div>'
+    ].join('\n');
+
+    var inputEl = qs('#cj_input', root);
+    var outputEl = qs('#cj_output', root);
+    var delimiterSelect = qs('#cj_delimiter', root);
+    var headerCheckbox = qs('#cj_header', root);
+    var csvModeBtn = qs('#cj_mode_csv', root);
+    var jsonModeBtn = qs('#cj_mode_json', root);
+    var convertBtn = qs('#cj_convert', root);
+    var copyBtn = qs('#cj_copy', root);
+    var clearBtn = qs('#cj_clear', root);
+
+    var mode = 'csv';
+
+    function setMode(next) {
+      mode = next;
+      if (mode === 'csv') {
+        csvModeBtn.className = 'btn btn-primary';
+        jsonModeBtn.className = 'btn btn-secondary';
+        inputEl.placeholder = 'name,age\nAlice,30\nBob,25';
+        convertBtn.textContent = 'CSV → JSON';
+      } else {
+        csvModeBtn.className = 'btn btn-secondary';
+        jsonModeBtn.className = 'btn btn-primary';
+        inputEl.placeholder = '[{"name":"Alice","age":30},{"name":"Bob","age":25}]';
+        convertBtn.textContent = 'JSON → CSV';
+      }
+    }
+
+    function csvToJson(csv, delimiter, hasHeader) {
+      var lines = String(csv).split(/\r?\n/).filter(function (l) { return l.trim() !== ''; });
+      if (!lines.length) return [];
+
+      function parseLine(line) {
+        var result = [];
+        var current = '';
+        var inQuotes = false;
+        for (var i = 0; i < line.length; i++) {
+          var c = line[i];
+          if (inQuotes) {
+            if (c === '"' && line[i + 1] === '"') {
+              current += '"';
+              i++;
+            } else if (c === '"') {
+              inQuotes = false;
+            } else {
+              current += c;
+            }
+          } else {
+            if (c === '"') inQuotes = true;
+            else if (c === delimiter) {
+              result.push(current);
+              current = '';
+            } else {
+              current += c;
+            }
+          }
+        }
+        result.push(current);
+        return result;
+      }
+
+      var rows = lines.map(parseLine);
+
+      if (!hasHeader) return rows;
+
+      var header = rows[0];
+      var dataRows = rows.slice(1);
+      return dataRows.map(function (row) {
+        var obj = {};
+        header.forEach(function (h, i) {
+          obj[h] = row[i] !== undefined ? row[i] : '';
+        });
+        return obj;
+      });
+    }
+
+    function jsonToCsv(json, delimiter) {
+      if (!Array.isArray(json) || !json.length) return '';
+
+      var keys = Object.keys(json[0]);
+      var lines = [];
+
+      function escapeCell(v) {
+        var s = v === null || v === undefined ? '' : String(v);
+        var needsQuote =
+          s.indexOf(delimiter) !== -1 ||
+          s.indexOf('"') !== -1 ||
+          s.indexOf('\n') !== -1 ||
+          s.indexOf('\r') !== -1;
+        if (needsQuote) {
+          return '"' + s.replace(/"/g, '""') + '"';
+        }
+        return s;
+      }
+
+      lines.push(keys.map(escapeCell).join(delimiter));
+
+      json.forEach(function (row) {
+        lines.push(keys.map(function (k) { return escapeCell(row[k]); }).join(delimiter));
+      });
+
+      return lines.join('\n');
+    }
+
+    function convert() {
+      var raw = inputEl.value;
+      if (!raw.trim()) {
+        outputEl.textContent = '(empty)';
+        return;
+      }
+
+      var delimiter = delimiterSelect.value;
+      var hasHeader = headerCheckbox.checked;
+
+      if (mode === 'csv') {
+        try {
+          var json = csvToJson(raw, delimiter, hasHeader);
+          outputEl.textContent = JSON.stringify(json, null, 2);
+        } catch (error) {
+          outputEl.textContent = 'Conversion failed: ' + error.message;
+        }
+      } else {
+        try {
+          var parsed = JSON.parse(raw);
+          var csv = jsonToCsv(parsed, delimiter);
+          outputEl.textContent = csv || '(empty)';
+        } catch (error) {
+          outputEl.textContent = 'Invalid JSON: ' + error.message;
+        }
+      }
+    }
+
+    csvModeBtn.addEventListener('click', function () { setMode('csv'); });
+    jsonModeBtn.addEventListener('click', function () { setMode('json'); });
+    convertBtn.addEventListener('click', convert);
+
+    copyBtn.addEventListener('click', function () {
+      var text = outputEl.textContent;
+      if (!text || text === '(empty)') return;
+      copyToClipboard(text).then(function (ok) {
+        if (ok) flashCopyButton(copyBtn, 'Copy');
+      });
+    });
+
+    clearBtn.addEventListener('click', function () {
+      inputEl.value = '';
+      outputEl.textContent = '';
+      inputEl.focus();
+    });
+
+    setMode('csv');
+  }
+
+  /* ========================================================================
+     Tool 18 — CSS & JavaScript Minifier
+     ======================================================================== */
+
+  function renderCodeMinifier(root) {
+    root.innerHTML = [
+      '<div class="tool-toolbar">',
+      '  <button class="btn btn-primary" type="button" id="cm_mode_css">CSS</button>',
+      '  <button class="btn btn-secondary" type="button" id="cm_mode_js">JavaScript</button>',
+      '</div>',
+      '<div class="tool-layout">',
+      '  <section class="tool-panel" aria-labelledby="cm_input_label">',
+      '    <div class="tool-panel__header">',
+      '      <h2 class="tool-panel__title" id="cm_input_label">Input</h2>',
+      '      <div class="tool-actions">',
+      '        <button class="btn btn-ghost btn-sm" type="button" id="cm_clear">Clear</button>',
+      '      </div>',
+      '    </div>',
+      '    <div class="tool-panel__body">',
+      '      <label class="sr-only" for="cm_input">Source code</label>',
+      '      <textarea id="cm_input" class="tool-textarea" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste CSS or JavaScript here…" style="min-height: 240px;"></textarea>',
+      '    </div>',
+      '  </section>',
+      '  <section class="tool-panel" aria-labelledby="cm_output_label">',
+      '    <div class="tool-panel__header">',
+      '      <h2 class="tool-panel__title" id="cm_output_label">Minified</h2>',
+      '      <div class="tool-actions">',
+      '        <button class="btn btn-ghost btn-sm" type="button" id="cm_copy">Copy</button>',
+      '      </div>',
+      '    </div>',
+      '    <div class="tool-panel__body">',
+      '      <div class="tool-output" id="cm_output" aria-live="polite" role="status" style="min-height: 240px; white-space: pre; overflow-x: auto;"></div>',
+      '    </div>',
+      '  </section>',
+      '</div>',
+      '<div class="tool-toolbar">',
+      '  <button class="btn btn-primary" type="button" id="cm_minify">Minify</button>',
+      '  <div class="cluster" style="margin-left: auto; gap: 8px;">',
+      '    <span class="badge" id="cm_original">0 B</span>',
+      '    <span class="badge" id="cm_minified">0 B</span>',
+      '    <span class="badge" id="cm_saved">0%</span>',
+      '  </div>',
+      '</div>'
+    ].join('\n');
+
+    var inputEl = qs('#cm_input', root);
+    var outputEl = qs('#cm_output', root);
+    var cssModeBtn = qs('#cm_mode_css', root);
+    var jsModeBtn = qs('#cm_mode_js', root);
+    var minifyBtn = qs('#cm_minify', root);
+    var copyBtn = qs('#cm_copy', root);
+    var clearBtn = qs('#cm_clear', root);
+    var originalEl = qs('#cm_original', root);
+    var minifiedEl = qs('#cm_minified', root);
+    var savedEl = qs('#cm_saved', root);
+
+    var mode = 'css';
+
+    function setMode(next) {
+      mode = next;
+      if (mode === 'css') {
+        cssModeBtn.className = 'btn btn-primary';
+        jsModeBtn.className = 'btn btn-secondary';
+        inputEl.placeholder = '.button {\n  color: #fff;\n  background: #4f46e5;\n}\n\n/* Hover */\n.button:hover {\n  background: #4338ca;\n}';
+      } else {
+        cssModeBtn.className = 'btn btn-secondary';
+        jsModeBtn.className = 'btn btn-primary';
+        inputEl.placeholder = '// Greet a user\nfunction greet(name) {\n  console.log("Hello, " + name);\n}\n\ngreet("world");';
+      }
+    }
+
+    function byteSize(text) {
+      try {
+        return new Blob([text]).size;
+      } catch (error) {
+        return String(text).length;
+      }
+    }
+
+    function formatBytes(n) {
+      if (n < 1024) return n + ' B';
+      if (n < 1024 * 1024) return (n / 1024).toFixed(2) + ' KB';
+      return (n / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function minifyCss(raw) {
+      var strings = [];
+      var work = String(raw).replace(/"([^"\\]|\\.)*"|'([^'\\]|\\.)*'/g, function (match) {
+        var idx = strings.length;
+        strings.push(match);
+        return '\u0000STR' + idx + '\u0000';
+      });
+
+      work = work
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(/\s+/g, ' ')
+        .replace(/\s*([{};:,>+~])\s*/g, '$1')
+        .replace(/;}/g, '}')
+        .trim();
+
+      work = work.replace(/\u0000STR(\d+)\u0000/g, function (match, idx) {
+        return strings[parseInt(idx, 10)];
+      });
+
+      return work;
+    }
+
+    function minifyJs(raw) {
+      var out = '';
+      var i = 0;
+      var len = raw.length;
+
+      while (i < len) {
+        var c = raw[i];
+        var next = raw[i + 1];
+
+        if (c === '/' && next === '/') {
+          while (i < len && raw[i] !== '\n') i++;
+          continue;
+        }
+
+        if (c === '/' && next === '*') {
+          i += 2;
+          while (i < len - 1 && !(raw[i] === '*' && raw[i + 1] === '/')) i++;
+          i += 2;
+          continue;
+        }
+
+        if (c === '"' || c === "'" || c === '`') {
+          var quote = c;
+          out += c;
+          i++;
+          while (i < len) {
+            var ch = raw[i];
+            out += ch;
+            if (ch === '\\') {
+              i++;
+              if (i < len) { out += raw[i]; i++; }
+              continue;
+            }
+            if (ch === quote) {
+              i++;
+              break;
+            }
+            i++;
+          }
+          continue;
+        }
+
+        out += c;
+        i++;
+      }
+
+      out = out.replace(/[ \t]+/g, ' ');
+      out = out.replace(/ ?\n ?/g, '\n');
+      out = out.replace(/\n{2,}/g, '\n');
+      out = out.trim();
+
+      return out;
+    }
+
+    function minify() {
+      var raw = inputEl.value;
+      if (!raw.trim()) {
+        outputEl.textContent = '(empty)';
+        originalEl.textContent = '0 B';
+        minifiedEl.textContent = '0 B';
+        savedEl.textContent = '0%';
+        return;
+      }
+
+      var result = mode === 'css' ? minifyCss(raw) : minifyJs(raw);
+      outputEl.textContent = result;
+
+      var origSize = byteSize(raw);
+      var minSize = byteSize(result);
+      var saved = origSize ? Math.round((1 - minSize / origSize) * 100) : 0;
+
+      originalEl.textContent = formatBytes(origSize);
+      minifiedEl.textContent = formatBytes(minSize);
+      savedEl.textContent = saved + '%';
+    }
+
+    cssModeBtn.addEventListener('click', function () { setMode('css'); });
+    jsModeBtn.addEventListener('click', function () { setMode('js'); });
+    minifyBtn.addEventListener('click', minify);
+
+    copyBtn.addEventListener('click', function () {
+      var text = outputEl.textContent;
+      if (!text || text === '(empty)') return;
+      copyToClipboard(text).then(function (ok) {
+        if (ok) flashCopyButton(copyBtn, 'Copy');
+      });
+    });
+
+    clearBtn.addEventListener('click', function () {
+      inputEl.value = '';
+      outputEl.textContent = '';
+      originalEl.textContent = '0 B';
+      minifiedEl.textContent = '0 B';
+      savedEl.textContent = '0%';
+      inputEl.focus();
+    });
+
+    setMode('css');
+  }
+
+  /* ========================================================================
+     Tool 19 — Cron Expression Parser & Explainer
+     ======================================================================== */
+
+  function renderCronExplainer(root) {
+    root.innerHTML = [
+      '<div class="tool-panel" style="margin-bottom: 24px;">',
+      '  <div class="tool-panel__header">',
+      '    <h2 class="tool-panel__title">Cron Expression</h2>',
+      '  </div>',
+      '  <div class="tool-panel__body">',
+      '    <label class="sr-only" for="cron_input">Cron expression</label>',
+      '    <input type="text" id="cron_input" value="0 9 * * 1-5" spellcheck="false" autocomplete="off" style="width:100%; padding:12px 14px; border:1px solid var(--color-border); border-radius:var(--radius-md); background:var(--color-surface); font-family:var(--font-mono); font-size:1.125rem;" placeholder="* * * * *">',
+      '    <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-tertiary); text-align: center;">',
+      '      <div>Minute</div><div>Hour</div><div>Day</div><div>Month</div><div>Weekday</div>',
+      '    </div>',
+      '    <div id="cron_error" style="margin-top: 12px; color: var(--color-danger); font-size: 0.8125rem; min-height: 1.25em;"></div>',
+      '  </div>',
+      '</div>',
+      '<div class="tool-toolbar" style="margin-bottom: 24px;">',
+      '  <span style="font-size: 0.8125rem; color: var(--color-text-secondary);">Presets:</span>',
+      '  <button class="btn btn-secondary btn-sm" type="button" data-cron-preset="* * * * *">Every minute</button>',
+      '  <button class="btn btn-secondary btn-sm" type="button" data-cron-preset="*/5 * * * *">Every 5 minutes</button>',
+      '  <button class="btn btn-secondary btn-sm" type="button" data-cron-preset="0 * * * *">Every hour</button>',
+      '  <button class="btn btn-secondary btn-sm" type="button" data-cron-preset="0 0 * * *">Daily at midnight</button>',
+      '  <button class="btn btn-secondary btn-sm" type="button" data-cron-preset="0 9 * * 1-5">Weekdays at 9 AM</button>',
+      '  <button class="btn btn-secondary btn-sm" type="button" data-cron-preset="0 0 1 * *">First of the month</button>',
+      '</div>',
+      '<section class="tool-panel" aria-labelledby="cron_result_label">',
+      '  <div class="tool-panel__header">',
+      '    <h2 class="tool-panel__title" id="cron_result_label">Explanation</h2>',
+      '  </div>',
+      '  <div class="tool-panel__body">',
+      '    <div id="cron_output" aria-live="polite" role="status"></div>',
+      '  </div>',
+      '</section>'
+    ].join('\n');
+
+    var inputEl = qs('#cron_input', root);
+    var errorEl = qs('#cron_error', root);
+    var outputEl = qs('#cron_output', root);
+
+    var FIELDS = [
+      { name: 'minute', label: 'Minute', min: 0, max: 59 },
+      { name: 'hour', label: 'Hour', min: 0, max: 23 },
+      { name: 'day', label: 'Day of month', min: 1, max: 31 },
+      { name: 'month', label: 'Month', min: 1, max: 12 },
+      { name: 'weekday', label: 'Day of week', min: 0, max: 6 }
+    ];
+
+    var WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+    function validateField(value, field) {
+      if (value === '*') return true;
+
+      var parts = value.split(',');
+      for (var i = 0; i < parts.length; i++) {
+        var part = parts[i].trim();
+        if (!part) return false;
+
+        if (/^\*\/\d+$/.test(part)) {
+          var step = parseInt(part.slice(2), 10);
+          if (isNaN(step) || step < 1 || step > field.max) return false;
+          continue;
+        }
+
+        if (/^\d+-\d+\/\d+$/.test(part)) {
+          var rangeParts = part.split('/');
+          var rangeBounds = rangeParts[0].split('-');
+          var start = parseInt(rangeBounds[0], 10);
+          var end = parseInt(rangeBounds[1], 10);
+          var step2 = parseInt(rangeParts[1], 10);
+          if (isNaN(start) || isNaN(end) || isNaN(step2)) return false;
+          if (start < field.min || end > field.max || start > end || step2 < 1) return false;
+          continue;
+        }
+
+        if (/^\d+-\d+$/.test(part)) {
+          var bounds = part.split('-');
+          var s = parseInt(bounds[0], 10);
+          var e = parseInt(bounds[1], 10);
+          if (isNaN(s) || isNaN(e)) return false;
+          if (s < field.min || e > field.max || s > e) return false;
+          continue;
+        }
+
+        if (/^\d+$/.test(part)) {
+          var n = parseInt(part, 10);
+          if (isNaN(n) || n < field.min || n > field.max) return false;
+          continue;
+        }
+
+        return false;
+      }
+
+      return true;
+    }
+
+    function describeField(value, field) {
+      if (value === '*') return 'every ' + field.name;
+
+      if (/^\*\/\d+$/.test(value)) {
+        var step = parseInt(value.slice(2), 10);
+        return 'every ' + step + ' ' + field.name + (step > 1 ? 's' : '');
+      }
+
+      var parts = value.split(',').map(function (p) { return p.trim(); });
+
+      if (field.name === 'weekday') {
+        return parts.map(function (part) {
+          if (/^\d+$/.test(part)) {
+            var n = parseInt(part, 10);
+            if (n >= 0 && n <= 6) return WEEKDAYS[n];
+          }
+          if (/^\d+-\d+$/.test(part)) {
+            var b = part.split('-');
+            var s = parseInt(b[0], 10);
+            var e = parseInt(b[1], 10);
+            if (s >= 0 && s <= 6 && e >= 0 && e <= 6 && s <= e) {
+              return WEEKDAYS[s] + ' through ' + WEEKDAYS[e];
+            }
+          }
+          return part;
+        }).join(', ');
+      }
+
+      if (field.name === 'month') {
+        return parts.map(function (part) {
+          if (/^\d+$/.test(part)) {
+            var n = parseInt(part, 10);
+            if (n >= 1 && n <= 12) return MONTHS[n - 1];
+          }
+          if (/^\d+-\d+$/.test(part)) {
+            var b = part.split('-');
+            var s = parseInt(b[0], 10);
+            var e = parseInt(b[1], 10);
+            if (s >= 1 && s <= 12 && e >= 1 && e <= 12 && s <= e) {
+              return MONTHS[s - 1] + ' through ' + MONTHS[e - 1];
+            }
+          }
+          return part;
+        }).join(', ');
+      }
+
+      if (parts.length === 1 && /^\d+-\d+$/.test(parts[0])) {
+        var bounds = parts[0].split('-');
+        return field.name + 's ' + bounds[0] + ' through ' + bounds[1];
+      }
+
+      if (parts.length === 1 && /^\d+$/.test(parts[0])) {
+        return field.name + ' ' + parts[0];
+      }
+
+      return field.name + 's ' + parts.join(', ');
+    }
+
+    function buildSummary(values) {
+      var minute = values[0];
+      var hour = values[1];
+      var day = values[2];
+      var month = values[3];
+      var weekday = values[4];
+
+      if (minute === '*' && hour === '*' && day === '*' && month === '*' && weekday === '*') {
+        return 'Runs every minute of every day.';
+      }
+
+      var timePart;
+      if (minute === '*' && hour === '*') {
+        timePart = 'Every minute';
+      } else if (minute === '0' && hour === '*') {
+        timePart = 'Every hour on the hour';
+      } else if (/^\*\/\d+$/.test(minute) && hour === '*') {
+        timePart = 'Every ' + minute.slice(2) + ' minutes';
+      } else if (/^\d+$/.test(minute) && /^\d+$/.test(hour)) {
+        var h = parseInt(hour, 10);
+        var m = parseInt(minute, 10);
+        timePart = 'At ' + (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+      } else if (/^\d+$/.test(minute) && hour === '*') {
+        timePart = 'At minute ' + minute + ' past every hour';
+      } else if (minute === '*' && /^\d+$/.test(hour)) {
+        timePart = 'Every minute during hour ' + hour;
+      } else {
+        timePart = 'Minute: ' + minute + ', hour: ' + hour;
+      }
+
+      var dayPart = '';
+      if (day === '*' && month === '*' && weekday === '*') {
+        dayPart = '';
+      } else if (day !== '*' && month === '*' && weekday === '*') {
+        if (/^\d+$/.test(day)) {
+          var d = parseInt(day, 10);
+          var suffix = 'th';
+          if (d % 10 === 1 && d % 100 !== 11) suffix = 'st';
+          else if (d % 10 === 2 && d % 100 !== 12) suffix = 'nd';
+          else if (d % 10 === 3 && d % 100 !== 13) suffix = 'rd';
+          dayPart = ' on the ' + d + suffix + ' of every month';
+        } else {
+          dayPart = ' on day ' + day + ' of every month';
+        }
+      } else if (day === '*' && month !== '*' && weekday === '*') {
+        dayPart = ' in ' + describeField(month, FIELDS[3]);
+      } else if (day === '*' && month === '*' && weekday !== '*') {
+        dayPart = ' on ' + describeField(weekday, FIELDS[4]);
+      } else {
+        dayPart = ' (day: ' + day + ', month: ' + month + ', weekday: ' + weekday + ')';
+      }
+
+      return timePart + dayPart + '.';
+    }
+
+    function parse() {
+      var raw = inputEl.value.trim();
+
+      if (!raw) {
+        errorEl.textContent = 'Enter a cron expression.';
+        outputEl.innerHTML = '';
+        return;
+      }
+
+      var parts = raw.split(/\s+/);
+      if (parts.length !== 5) {
+        errorEl.textContent = 'A standard cron expression has exactly 5 fields: minute hour day month weekday.';
+        outputEl.innerHTML = '';
+        return;
+      }
+
+      for (var i = 0; i < 5; i++) {
+        if (!validateField(parts[i], FIELDS[i])) {
+          errorEl.textContent = 'Invalid ' + FIELDS[i].label.toLowerCase() + ' field: "' + parts[i] + '". Must be within ' + FIELDS[i].min + '–' + FIELDS[i].max + '.';
+          outputEl.innerHTML = '';
+          return;
+        }
+      }
+
+      errorEl.textContent = '';
+
+      var summary = buildSummary(parts);
+
+      var rowsHtml = FIELDS.map(function (field, idx) {
+        return '<div style="display: flex; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--color-border); align-items: baseline;">' +
+          '<div style="min-width: 130px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-tertiary);">' + escapeHtml(field.label) + '</div>' +
+          '<div style="font-family: var(--font-mono); font-weight: 600; min-width: 80px;">' + escapeHtml(parts[idx]) + '</div>' +
+          '<div style="color: var(--color-text-secondary);">' + escapeHtml(describeField(parts[idx], field)) + '</div>' +
+          '</div>';
+      }).join('');
+
+      outputEl.innerHTML =
+        '<div style="padding: 14px; background: var(--color-accent-soft); border-radius: var(--radius-md); color: var(--color-accent); font-weight: 600; margin-bottom: 16px; line-height: 1.5;">' +
+        escapeHtml(summary) +
+        '</div>' +
+        '<div>' + rowsHtml + '</div>';
+    }
+
+    var debouncedParse = debounce(parse, 150);
+    inputEl.addEventListener('input', debouncedParse);
+
+    qsa('[data-cron-preset]', root).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        inputEl.value = btn.getAttribute('data-cron-preset');
+        parse();
+      });
+    });
+
+    parse();
+  }
+
+  /* ========================================================================
+     Tool 20 — Lorem Ipsum Generator
+     ======================================================================== */
+
+  function renderLoremGenerator(root) {
+    root.innerHTML = [
+      '<div class="tool-toolbar">',
+      '  <label for="lorem_count">Count:</label>',
+      '  <input type="number" id="lorem_count" value="3" min="1" max="20" style="width: 80px; padding: 8px 10px; border:1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface);" aria-label="Number of units">',
+      '  <label for="lorem_unit">Unit:</label>',
+      '  <select id="lorem_unit" aria-label="Unit">',
+      '    <option value="paragraphs" selected>Paragraphs</option>',
+      '    <option value="sentences">Sentences</option>',
+      '    <option value="words">Words</option>',
+      '  </select>',
+      '  <label><input type="checkbox" id="lorem_start" checked> Start with "Lorem ipsum…"</label>',
+      '  <button class="btn btn-primary" type="button" id="lorem_generate">Generate</button>',
+      '</div>',
+      '<section class="tool-panel" aria-labelledby="lorem_output_label">',
+      '  <div class="tool-panel__header">',
+      '    <h2 class="tool-panel__title" id="lorem_output_label">Output</h2>',
+      '    <div class="tool-actions">',
+      '      <button class="btn btn-ghost btn-sm" type="button" id="lorem_copy">Copy</button>',
+      '    </div>',
+      '  </div>',
+      '  <div class="tool-panel__body">',
+      '    <div class="tool-output" id="lorem_output" aria-live="polite" role="status" style="min-height: 200px; line-height: 1.7; white-space: pre-wrap;"></div>',
+      '  </div>',
+      '</section>'
+    ].join('\n');
+
+    var countInput = qs('#lorem_count', root);
+    var unitSelect = qs('#lorem_unit', root);
+    var startCheckbox = qs('#lorem_start', root);
+    var generateBtn = qs('#lorem_generate', root);
+    var outputEl = qs('#lorem_output', root);
+    var copyBtn = qs('#lorem_copy', root);
+
+    var WORDS = 'lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua enim ad minim veniam quis nostrud exercitation ullamco laboris nisi aliquip ex ea commodo consequat duis aute irure in reprehenderit voluptate velit esse cillum fugiat nulla pariatur excepteur sint occaecat cupidatat non proident sunt culpa qui officia deserunt mollit anim id est laborum'.split(' ');
+
+    var CLASSIC_PREFIX = ['lorem', 'ipsum', 'dolor', 'sit', 'amet'];
+
+    function randomWord() {
+      return WORDS[Math.floor(Math.random() * WORDS.length)];
+    }
+
+    function generateSentence(startWithLorem) {
+      var wordCount = 6 + Math.floor(Math.random() * 10);
+      var words = [];
+      for (var i = 0; i < wordCount; i++) {
+        if (startWithLorem && i < CLASSIC_PREFIX.length) {
+          words.push(CLASSIC_PREFIX[i]);
+        } else {
+          words.push(randomWord());
+        }
+      }
+      var sentence = words.join(' ');
+      return sentence.charAt(0).toUpperCase() + sentence.slice(1) + '.';
+    }
+
+    function generateParagraph(startWithLorem) {
+      var sentenceCount = 3 + Math.floor(Math.random() * 4);
+      var sentences = [];
+      for (var i = 0; i < sentenceCount; i++) {
+        sentences.push(generateSentence(startWithLorem && i === 0));
+      }
+      return sentences.join(' ');
+    }
+
+    function generate() {
+      var count = parseInt(countInput.value, 10);
+      if (isNaN(count) || count < 1) count = 1;
+      if (count > 20) count = 20;
+      countInput.value = String(count);
+
+      var unit = unitSelect.value;
+      var startWithLorem = startCheckbox.checked;
+
+      var result = '';
+
+      if (unit === 'paragraphs') {
+        var paragraphs = [];
+        for (var i = 0; i < count; i++) {
+          paragraphs.push(generateParagraph(startWithLorem && i === 0));
+        }
+        result = paragraphs.join('\n\n');
+      } else if (unit === 'sentences') {
+        var sentences = [];
+        for (var j = 0; j < count; j++) {
+          sentences.push(generateSentence(startWithLorem && j === 0));
+        }
+        result = sentences.join(' ');
+      } else {
+        var words = [];
+        for (var k = 0; k < count; k++) {
+          if (startWithLorem && k < CLASSIC_PREFIX.length) {
+            words.push(CLASSIC_PREFIX[k]);
+          } else {
+            words.push(randomWord());
+          }
+        }
+        result = words.join(' ');
+        if (result.length > 0) {
+          result = result.charAt(0).toUpperCase() + result.slice(1) + '.';
+        }
+      }
+
+      outputEl.textContent = result;
+    }
+
+    generateBtn.addEventListener('click', generate);
+
+    copyBtn.addEventListener('click', function () {
+      var text = outputEl.textContent;
+      if (!text) return;
+      copyToClipboard(text).then(function (ok) {
+        if (ok) flashCopyButton(copyBtn, 'Copy');
+      });
+    });
+
+    generate();
+  }
+
+
+
   /* ========================================================================
      SEO content — existing 8 tools
      ======================================================================== */
@@ -3032,6 +4218,350 @@
       '</div>'
     ].join('\n');
   }
+
+
+    function seoSubnetCalculator() {
+    return [
+      '<div class="prose">',
+      '  <h2>About the IPv4 Subnet &amp; CIDR Calculator</h2>',
+      '  <p>Subnetting is one of the fundamental skills of network engineering. This calculator takes an IPv4 address and a CIDR prefix (from <code>/0</code> to <code>/32</code>), and instantly produces every value you need to reason about the subnet — network address, broadcast address, subnet mask, wildcard mask, first and last usable host, and total host counts.</p>',
+      '',
+      '  <h3>How to use it</h3>',
+      '  <ol>',
+      '    <li>Enter an IPv4 address such as <code>192.168.1.100</code> in the first field.</li>',
+      '    <li>Enter a CIDR prefix (0–32) in the second field, e.g. <code>24</code>.</li>',
+      '    <li>Or paste the combined form directly, e.g. <code>192.168.1.100/24</code>, and the prefix is extracted automatically.</li>',
+      '    <li>All results update live — use <strong>Copy</strong> to copy the full summary to your clipboard.</li>',
+      '  </ol>',
+      '',
+      '  <h3>What CIDR actually means</h3>',
+      '  <p>CIDR (Classless Inter-Domain Routing) notation appends a <code>/n</code> to an IPv4 address to say "the first <code>n</code> bits are the network portion, the rest are host bits". A <code>/24</code> means the first 24 bits are network — leaving 8 host bits, or 256 total addresses. A <code>/16</code> leaves 16 host bits (65,536 addresses). A <code>/32</code> has no host bits at all and represents a single host.</p>',
+      '',
+      '  <h3>Common prefix reference</h3>',
+      '  <table>',
+      '    <thead><tr><th>Prefix</th><th>Subnet mask</th><th>Usable hosts</th></tr></thead>',
+      '    <tbody>',
+      '      <tr><td><code>/30</code></td><td><code>255.255.255.252</code></td><td>2</td></tr>',
+      '      <tr><td><code>/29</code></td><td><code>255.255.255.248</code></td><td>6</td></tr>',
+      '      <tr><td><code>/28</code></td><td><code>255.255.255.240</code></td><td>14</td></tr>',
+      '      <tr><td><code>/27</code></td><td><code>255.255.255.224</code></td><td>30</td></tr>',
+      '      <tr><td><code>/24</code></td><td><code>255.255.255.0</code></td><td>254</td></tr>',
+      '      <tr><td><code>/23</code></td><td><code>255.255.254.0</code></td><td>510</td></tr>',
+      '      <tr><td><code>/22</code></td><td><code>255.255.252.0</code></td><td>1,022</td></tr>',
+      '      <tr><td><code>/16</code></td><td><code>255.255.0.0</code></td><td>65,534</td></tr>',
+      '      <tr><td><code>/8</code></td><td><code>255.0.0.0</code></td><td>16,777,214</td></tr>',
+      '    </tbody>',
+      '  </table>',
+      '',
+      '  <h3>Special prefixes you should know</h3>',
+      '  <ul>',
+      '    <li><code>/32</code> — a single host. Network and broadcast collapse into one address; there is no "range".</li>',
+      '    <li><code>/31</code> — per RFC 3021, both addresses are usable (typically for point-to-point links). The calculator reports 2 usable hosts.</li>',
+      '    <li><code>/0</code> — the default route. Network address is <code>0.0.0.0</code>, broadcast is <code>255.255.255.255</code>, and the usable host count equals the entire IPv4 space minus those two special addresses.</li>',
+      '  </ul>',
+      '',
+      '  <h3>How the calculation works</h3>',
+      '  <p>Every IPv4 address is a 32-bit unsigned integer. The subnet mask is computed as <code>((0xFFFFFFFF &lt;&lt; (32 − prefix)) &gt;&gt;&gt; 0)</code> — a run of leading 1-bits followed by 0-bits. From the mask:</p>',
+      '  <ul>',
+      '    <li><strong>Network address</strong> = <code>ip &amp; mask</code></li>',
+      '    <li><strong>Broadcast address</strong> = <code>ip | (~mask)</code></li>',
+      '    <li><strong>Wildcard mask</strong> = <code>~mask</code> (the bitwise complement)</li>',
+      '    <li><strong>Total addresses</strong> = <code>2<sup>(32 − prefix)</sup></code></li>',
+      '  </ul>',
+      '',
+      '  <h3>Is my data safe?</h3>',
+      '  <p>Yes. The calculator runs entirely in your browser using pure JavaScript bitwise arithmetic. No IP address, no prefix, and no result is ever sent to a server.</p>',
+      '',
+      '  <h3>Frequently asked questions</h3>',
+      '  <h4>Why does the usable host count differ from total addresses?</h4>',
+      '  <p>The first address of a subnet (the network address) and the last address (the broadcast address) are reserved and cannot be assigned to a host. For <code>/24</code>, that means 256 total − 2 reserved = 254 usable. Prefixes <code>/31</code> and <code>/32</code> are special cases where reserved addresses either don\u2019t exist or are both usable.</p>',
+      '  <h4>What is a wildcard mask?</h4>',
+      '  <p>The wildcard mask is the bitwise inverse of the subnet mask. It is used in ACLs (access control lists) and routing protocols. A <code>/24</code> mask of <code>255.255.255.0</code> has a wildcard of <code>0.0.0.255</code>.</p>',
+      '  <h4>Can this tool handle IPv6?</h4>',
+      '  <p>No — this calculator is IPv4-only. IPv6 subnets work differently (with <code>/64</code> being the standard prefix) and would need a separate tool.</p>',
+      '  <h4>What does the <code>/24</code> after an IP mean?</h4>',
+      '  <p>It is CIDR notation: the first 24 bits of the 32-bit address are the network, the remaining 8 bits are the host. A <code>/24</code> is the same as a subnet mask of <code>255.255.255.0</code>.</p>',
+      '</div>'
+    ].join('\n');
+  }
+
+  function seoSqlFormatter() {
+    return [
+      '<div class="prose">',
+      '  <h2>About the SQL Query Formatter &amp; Minifier</h2>',
+      '  <p>Raw SQL pasted from a log file, an ORM trace, or a colleague\u2019s quick test is often a single unreadable line. This tool takes any SQL query and either <strong>formats</strong> it into a clean, readable structure (with keywords uppercased and major clauses on their own lines) or <strong>minifies</strong> it into the smallest single-line form for embedding in code, logs, or configuration.</p>',
+      '',
+      '  <h3>How to use it</h3>',
+      '  <ol>',
+      '    <li>Paste your SQL into the <strong>Input</strong> panel.</li>',
+      '    <li>Click <strong>Format</strong> to pretty-print the query.</li>',
+      '    <li>Click <strong>Minify</strong> to collapse it into a single line.</li>',
+      '    <li>Use <strong>Copy</strong> on the output panel to copy the result.</li>',
+      '  </ol>',
+      '',
+      '  <h3>What gets formatted</h3>',
+      '  <p>When you click Format, the tool:</p>',
+      '  <ul>',
+      '    <li>Uppercases well-known SQL keywords — <code>SELECT</code>, <code>FROM</code>, <code>WHERE</code>, <code>JOIN</code>, <code>GROUP BY</code>, <code>ORDER BY</code>, <code>HAVING</code>, <code>LIMIT</code>, <code>UNION</code>, and about 50 more.</li>',
+      '    <li>Places each major clause on its own line so the query has the vertical rhythm of hand-written SQL.</li>',
+      '    <li>Indents continuation lines (conditions, expressions) so nested clauses are visually grouped.</li>',
+      '    <li>Protects string literals so that keywords inside quotes are never rewritten.</li>',
+      '  </ul>',
+      '',
+      '  <h3>What minify does</h3>',
+      '  <p>Minify strips <code>--</code> line comments and <code>/* … */</code> block comments, collapses all whitespace to single spaces, and removes spaces around punctuation. String literals are protected — quoted text is never modified, so <code>\'hello   world\'</code> stays exactly as you wrote it.</p>',
+      '',
+      '  <h3>Example</h3>',
+      '  <p>Input:</p>',
+      '  <pre><code>select id, name, email from users where active = 1 and created_at &gt; \'2024-01-01\' order by name</code></pre>',
+      '  <p>Formatted output:</p>',
+      '  <pre><code>SELECT id, name, email',
+      'FROM users',
+      'WHERE active = 1 AND created_at &gt; \'2024-01-01\'',
+      'ORDER BY name</code></pre>',
+      '',
+      '  <h3>Is my data safe?</h3>',
+      '  <p>Yes. Formatting and minification are done entirely in your browser with plain JavaScript and regular expressions. No query, no table name, and no data ever leaves your tab.</p>',
+      '',
+      '  <h3>Frequently asked questions</h3>',
+      '  <h4>Does it understand every SQL dialect?</h4>',
+      '  <p>No. This is a formatting helper, not a parser. It recognizes standard ANSI SQL keywords and the common dialect extensions. Dialect-specific syntax like <code>::type</code> casts, <code>$1</code> parameters, or <code>ILIKE</code> will pass through unchanged.</p>',
+      '  <h4>Will it break my query?</h4>',
+      '  <p>Format and Minify only change whitespace and keyword case. Comments are removed during minification — that is the only actual deletion. If you need to preserve comments, use Format (which keeps them) rather than Minify.</p>',
+      '  <h4>Can I format stored procedures?</h4>',
+      '  <p>This tool is optimized for <code>SELECT</code>/<code>INSERT</code>/<code>UPDATE</code>/<code>DELETE</code> statements. Stored procedures with <code>BEGIN … END</code> blocks will be formatted but may need manual adjustment.</p>',
+      '  <h4>Why does my indentation look different from my IDE?</h4>',
+      '  <p>The formatter uses a simple two-space indentation for continuation lines. Every IDE has slightly different formatting rules; this tool gives you a clean, consistent baseline that you can paste into any editor.</p>',
+      '</div>'
+    ].join('\n');
+  }
+
+  function seoCsvToJson() {
+    return [
+      '<div class="prose">',
+      '  <h2>About the CSV ↔ JSON Converter</h2>',
+      '  <p>CSV is the lingua franca of spreadsheets and data exports; JSON is the lingua franca of APIs and web applications. This tool converts between the two formats in both directions, with support for the three most common delimiters (comma, semicolon, tab), quoted fields, and a header-row toggle.</p>',
+      '',
+      '  <h3>How to use it</h3>',
+      '  <ol>',
+      '    <li>Choose the conversion direction with the <strong>CSV → JSON</strong> / <strong>JSON → CSV</strong> buttons at the top.</li>',
+      '    <li>Set the <strong>delimiter</strong> to comma, semicolon, or tab.</li>',
+      '    <li>Leave <strong>First row is a header</strong> checked if your CSV starts with column names.</li>',
+      '    <li>Paste your input and click <strong>Convert</strong>.</li>',
+      '    <li>Use <strong>Copy</strong> to copy the output.</li>',
+      '  </ol>',
+      '',
+      '  <h3>CSV → JSON</h3>',
+      '  <p>Given this CSV:</p>',
+      '  <pre><code>name,age,city',
+      'Alice,30,London',
+      'Bob,25,Paris</code></pre>',
+      '  <p>the tool produces:</p>',
+      '  <pre><code>[',
+      '  {',
+      '    "name": "Alice",',
+      '    "age": "30",',
+      '    "city": "London"',
+      '  },',
+      '  {',
+      '    "name": "Bob",',
+      '    "age": "25",',
+      '    "city": "Paris"',
+      '  }',
+      ']</code></pre>',
+      '  <p>If you uncheck <strong>First row is a header</strong>, the result is an array of arrays (each row is a positional array of strings) instead of an array of objects.</p>',
+      '',
+      '  <h3>JSON → CSV</h3>',
+      '  <p>Given an array of objects, the tool extracts the keys from the first object as column headers and writes one CSV row per object. Values that contain the delimiter, a quote, or a newline are automatically wrapped in double quotes and escaped per RFC 4180.</p>',
+      '',
+      '  <h3>Quoted fields</h3>',
+      '  <p>Both directions understand RFC 4180 quoting. A field wrapped in double quotes may contain commas, newlines, or escaped quotes (<code>""</code>). The CSV parser honours this, and the CSV writer produces it when needed. This means values like <code>"Smith, John"</code> and multi-line descriptions round-trip correctly.</p>',
+      '',
+      '  <h3>Is my data safe?</h3>',
+      '  <p>Yes. Conversion happens entirely in your browser. No CSV, no JSON, and no intermediate data ever touches a server. You can safely convert private exports, customer lists, or configuration files.</p>',
+      '',
+      '  <h3>Frequently asked questions</h3>',
+      '  <h4>What delimiter should I use?</h4>',
+      '  <p>Use comma for standard CSV files. Use semicolon if your CSV comes from a locale where the decimal separator is a comma (many European locales use <code>;</code> for CSV). Use tab if your data comes from spreadsheet software like Google Sheets or Excel with "Tab-separated values" export.</p>',
+      '  <h4>My CSV has an empty line — will that break?</h4>',
+      '  <p>No. Blank lines are skipped. This is deliberate — trailing empty lines are common in exports and should not create phantom rows.</p>',
+      '  <h4>Are numbers preserved as numbers?</h4>',
+      '  <p>In CSV → JSON, all values are strings. If you need numbers, booleans, or null, post-process the JSON in your code — the tool does not guess types because doing so would corrupt values like postal codes and phone numbers.</p>',
+      '  <h4>What if my JSON objects have different keys?</h4>',
+      '  <p>The CSV writer uses the keys of the first object as column headers. If later objects have extra keys that the first one lacks, those columns will be omitted. Sort your objects so the widest object is first, or pre-process your data.</p>',
+      '</div>'
+    ].join('\n');
+  }
+
+  function seoCodeMinifier() {
+    return [
+      '<div class="prose">',
+      '  <h2>About the CSS &amp; JavaScript Minifier</h2>',
+      '  <p>Every byte you send over the network costs a round trip and a parse cycle. Minification is the practice of stripping comments and unnecessary whitespace from source files before deploying them. This tool minifies CSS or JavaScript in your browser, shows you the exact byte reduction, and lets you copy the result with one click.</p>',
+      '',
+      '  <h3>How to use it</h3>',
+      '  <ol>',
+      '    <li>Choose <strong>CSS</strong> or <strong>JavaScript</strong> from the mode buttons.</li>',
+      '    <li>Paste your source code into the <strong>Input</strong> panel.</li>',
+      '    <li>Click <strong>Minify</strong>.</li>',
+      '    <li>Watch the badges update with original size, minified size, and percentage saved.</li>',
+      '    <li>Use <strong>Copy</strong> to copy the minified output.</li>',
+      '  </ol>',
+      '',
+      '  <h3>What CSS minification does</h3>',
+      '  <p>For CSS, the tool:</p>',
+      '  <ul>',
+      '    <li>Removes <code>/* … */</code> comments.</li>',
+      '    <li>Collapses runs of whitespace into single spaces.</li>',
+      '    <li>Removes spaces around punctuation that does not need them: <code>{</code>, <code>}</code>, <code>;</code>, <code>:</code>, <code>,</code>, <code>&gt;</code>, <code>+</code>, <code>~</code>.</li>',
+      '    <li>Removes the redundant semicolon before the closing <code>}</code>.</li>',
+      '    <li>Protects string literals so that <code>content: "a : b"</code> is never corrupted.</li>',
+      '  </ul>',
+      '',
+      '  <h3>What JavaScript minification does</h3>',
+      '  <p>For JavaScript, the tool:</p>',
+      '  <ul>',
+      '    <li>Removes <code>//</code> line comments and <code>/* … */</code> block comments.</li>',
+      '    <li>Collapses horizontal whitespace (spaces and tabs) to single spaces.</li>',
+      '    <li>Preserves newlines — this is deliberate. Newlines are significant in JavaScript because of automatic semicolon insertion (ASI). Removing them can break code.</li>',
+      '    <li>Protects string literals (single-quoted, double-quoted, and template literals) so that escaped quotes and template expressions survive untouched.</li>',
+      '  </ul>',
+      '',
+      '  <h3>What it does NOT do</h3>',
+      '  <p>This is a <strong>whitespace and comment</strong> minifier, not a full production minifier. It does not:</p>',
+      '  <ul>',
+      '    <li>Rename variables or function parameters (mangling).</li>',
+      '    <li>Do dead-code elimination or tree shaking.</li>',
+      '    <li>Collapse newlines in JavaScript (which would risk ASI bugs).</li>',
+      '  </ul>',
+      '  <p>For production builds, use a full toolchain such as Terser or esbuild. This tool is for quick checks, log-friendly snippets, and code you paste inline.</p>',
+      '',
+      '  <h3>Is my data safe?</h3>',
+      '  <p>Yes. All minification runs in your browser using plain JavaScript. Nothing is sent to a server, and no copy of your source is stored.</p>',
+      '',
+      '  <h3>Frequently asked questions</h3>',
+      '  <h4>Why does the JS mode keep newlines?</h4>',
+      '  <p>Because JavaScript uses automatic semicolon insertion (ASI). Removing a newline between <code>return</code> and its expression changes the semantics of the code. Keeping newlines is the safe choice for any minifier that is not a full parser.</p>',
+      '  <h4>Will it break my regex literals?</h4>',
+      '  <p>Regex literals are treated as ordinary code — they are preserved but not specially parsed. Comments inside regex literals are not possible in JavaScript, so this is safe. The only edge case is a regex that looks like a division operator followed by a comment, which no real code produces.</p>',
+      '  <h4>Can I minify HTML?</h4>',
+      '  <p>Not with this tool. HTML minification has its own subtleties (whitespace sensitivity in inline elements, attribute quoting rules). Use a dedicated HTML minifier.</p>',
+      '  <h4>Why is my CSS smaller than my JS?</h4>',
+      '  <p>CSS tends to have more redundant whitespace around punctuation, so minification saves a higher percentage. JavaScript code usually has more newlines (which we keep) and more complex expressions (which are not touched), so the savings are lower.</p>',
+      '</div>'
+    ].join('\n');
+  }
+
+  function seoCronExplainer() {
+    return [
+      '<div class="prose">',
+      '  <h2>About the Cron Expression Parser &amp; Explainer</h2>',
+      '  <p>Cron expressions are compact but cryptic: five small fields packed with <code>*</code>, ranges, steps, and lists. This tool parses a standard 5-field cron expression, validates each field, and translates the whole thing into clear human-readable English — so you can sanity-check a schedule before deploying it.</p>',
+      '',
+      '  <h3>How to use it</h3>',
+      '  <ol>',
+      '    <li>Type a cron expression into the input, e.g. <code>0 9 * * 1-5</code>.</li>',
+      '    <li>The explanation updates live — no button to press.</li>',
+      '    <li>Or click one of the <strong>presets</strong> to load a common schedule.</li>',
+      '    <li>If the expression is invalid, the error tells you exactly which field is wrong.</li>',
+      '  </ol>',
+      '',
+      '  <h3>Cron syntax at a glance</h3>',
+      '  <p>A standard cron expression has five fields separated by spaces:</p>',
+      '  <pre><code>┌──────── minute (0–59)',
+      '│ ┌────── hour (0–23)',
+      '│ │ ┌──── day of month (1–31)',
+      '│ │ │ ┌── month (1–12)',
+      '│ │ │ │ ┌ weekday (0–6, Sunday=0)',
+      '│ │ │ │ │',
+      '* * * * *</code></pre>',
+      '',
+      '  <h3>Special syntax</h3>',
+      '  <ul>',
+      '    <li><code>*</code> — every value.</li>',
+      '    <li><code>5</code> — exactly 5.</li>',
+      '    <li><code>1-5</code> — a range from 1 through 5.</li>',
+      '    <li><code>1,15,30</code> — a comma-separated list.</li>',
+      '    <li><code>*/15</code> — every 15 units starting at 0.</li>',
+      '    <li><code>1-30/5</code> — every 5 units within the range 1–30.</li>',
+      '  </ul>',
+      '',
+      '  <h3>Common schedules and what they mean</h3>',
+      '  <table>',
+      '    <thead><tr><th>Expression</th><th>Meaning</th></tr></thead>',
+      '    <tbody>',
+      '      <tr><td><code>* * * * *</code></td><td>Every minute</td></tr>',
+      '      <tr><td><code>*/5 * * * *</code></td><td>Every 5 minutes</td></tr>',
+      '      <tr><td><code>0 * * * *</code></td><td>Every hour, on the hour</td></tr>',
+      '      <tr><td><code>0 0 * * *</code></td><td>Every day at midnight</td></tr>',
+      '      <tr><td><code>0 9 * * 1-5</code></td><td>Weekdays at 9:00 AM</td></tr>',
+      '      <tr><td><code>0 0 1 * *</code></td><td>First day of every month at midnight</td></tr>',
+      '      <tr><td><code>0 0 * * 0</code></td><td>Every Sunday at midnight</td></tr>',
+      '    </tbody>',
+      '  </table>',
+      '',
+      '  <h3>Is my data safe?</h3>',
+      '  <p>Yes. Parsing happens entirely in your browser. No cron expression is sent anywhere.</p>',
+      '',
+      '  <h3>Frequently asked questions</h3>',
+      '  <h4>Does this tool support 6-field (extended) cron?</h4>',
+      '  <p>No. This tool parses the classic 5-field form. Extended formats (with a seconds field, a year field, or Quartz-style <code>?</code> placeholders) are not supported.</p>',
+      '  <h4>What does weekday 0 mean?</h4>',
+      '  <p>In standard cron, weekday <code>0</code> is Sunday, <code>1</code> is Monday, and so on up to <code>6</code> (Saturday). Some implementations allow <code>7</code> as an alias for Sunday — this tool accepts <code>0–6</code> only, per the POSIX specification.</p>',
+      '  <h4>Why does the error say my day value is out of range?</h4>',
+      '  <p>The day-of-month field is <code>1–31</code>. If you write <code>0</code> or <code>32</code>, the field is rejected. A common mistake is to use <code>*</code> when you mean "every day" — <code>*</code> is valid for day, <code>0</code> is not.</p>',
+      '  <h4>How do I schedule something that runs at 3 AM every day?</h4>',
+      '  <p>Use <code>0 3 * * *</code>. The minute field is <code>0</code> (on the hour), hour is <code>3</code>, and <code>*</code> for day, month, and weekday means "every day".</p>',
+      '</div>'
+    ].join('\n');
+  }
+
+  function seoLoremGenerator() {
+    return [
+      '<div class="prose">',
+      '  <h2>About the Lorem Ipsum Generator</h2>',
+      '  <p>Lorem Ipsum is dummy placeholder text that designers and developers have used since the 1500s. It fills a layout with something that looks like written content without distracting from the visual design — because the reader focuses on structure, spacing, and typography rather than the meaning of the words. This generator produces it in paragraphs, sentences, or individual words, on demand.</p>',
+      '',
+      '  <h3>How to use it</h3>',
+      '  <ol>',
+      '    <li>Choose how many units to generate (1–20).</li>',
+      '    <li>Choose the <strong>unit</strong>: paragraphs, sentences, or words.</li>',
+      '    <li>Leave <strong>Start with "Lorem ipsum…"</strong> checked if you want the classic opening phrase.</li>',
+      '    <li>Click <strong>Generate</strong>. Each click produces fresh text.</li>',
+      '    <li>Use <strong>Copy</strong> to copy the output.</li>',
+      '  </ol>',
+      '',
+      '  <h3>Paragraphs, sentences, or words?</h3>',
+      '  <ul>',
+      '    <li><strong>Paragraphs</strong> — best for filling a card, an article preview, or a full page layout. Each paragraph is 3–6 sentences joined into one block.</li>',
+      '    <li><strong>Sentences</strong> — useful for headlines, subtitles, or single-line text slots.</li>',
+      '    <li><strong>Words</strong> — useful for headings, buttons, or pagination labels where you need exactly N words.</li>',
+      '  </ul>',
+      '',
+      '  <h3>The classic opening</h3>',
+      '  <p>When <strong>Start with "Lorem ipsum…"</strong> is enabled, the first sentence of the first paragraph (or the first few words in word mode) begins with the canonical sequence <code>lorem ipsum dolor sit amet</code>. This gives the generated text the recognizable look readers associate with placeholder content.</p>',
+      '',
+      '  <h3>What Lorem Ipsum is not</h3>',
+      '  <p>Lorem Ipsum is not encrypted, obfuscated, or meaningless text — it is a scrambled variant of a Latin passage from Cicero. It is <strong>not</strong> a substitute for real content. Before shipping a page to users, replace every block of Lorem Ipsum with the real copy. Leaving placeholder text in production is a common and embarrassing bug.</p>',
+      '',
+      '  <h3>Is my data safe?</h3>',
+      '  <p>Yes. Generation happens entirely in your browser. No configuration is sent anywhere and no output is stored. Every click produces fresh, unrecorded text.</p>',
+      '',
+      '  <h3>Frequently asked questions</h3>',
+      '  <h4>How many paragraphs can I generate?</h4>',
+      '  <p>Up to 20. This keeps the output manageable and prevents the browser from stalling on very large DOM insertions. If you need more, generate in batches and paste them together.</p>',
+      '  <h4>Is the text always the same?</h4>',
+      '  <p>No. The words are sampled from a pool of about 70 Latin words, so each generation produces a different sequence. Only the optional opening prefix is deterministic.</p>',
+      '  <h4>Can I generate HTML tags along with the text?</h4>',
+      '  <p>Not in this version. The tool returns plain text. If you need HTML, wrap the output in your own markup — a paragraph is just <code>&lt;p&gt;…&lt;/p&gt;</code> around each block.</p>',
+      '  <h4>Where does Lorem Ipsum come from?</h4>',
+      '  <p>The text is a scrambled version of <em>De Finibus Bonorum et Malorum</em>, a philosophical work by Cicero written in 45 BC. Typesetters have used it since at least the 1500s because it has a plausible word-frequency distribution and does not distract from the visual layout.</p>',
+      '</div>'
+    ].join('\n');
+  }
+
+
+  
 
   /* ========================================================================
      Init
