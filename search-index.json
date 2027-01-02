@@ -98,6 +98,50 @@
       "category": "Developer Tool",
       "tags": ["base", "binary", "octal", "decimal", "hex", "converter", "number", "hexadecimal"]
     },
+
+        {
+      "title": "IPv4 Subnet & CIDR Calculator",
+      "url": "tool_template.html?tool=subnet_calculator",
+      "description": "Calculate network address, broadcast address, subnet mask, wildcard mask, and usable host range from any IPv4 CIDR.",
+      "category": "Developer Tool",
+      "tags": ["subnet", "cidr", "ipv4", "network", "netmask", "ip", "calculator"]
+    },
+    {
+      "title": "SQL Formatter & Minifier",
+      "url": "tool_template.html?tool=sql_formatter",
+      "description": "Format and indent SQL queries with uppercase keywords, or minify them into a single compact line.",
+      "category": "Developer Tool",
+      "tags": ["sql", "formatter", "query", "database", "minify", "beautify"]
+    },
+    {
+      "title": "CSV to JSON Converter",
+      "url": "tool_template.html?tool=csv_to_json",
+      "description": "Convert CSV tables to formatted JSON arrays and back with custom delimiter and header options.",
+      "category": "Developer Tool",
+      "tags": ["csv", "json", "converter", "table", "spreadsheet", "parser"]
+    },
+    {
+      "title": "CSS & JS Minifier",
+      "url": "tool_template.html?tool=code_minifier",
+      "description": "Strip comments and unnecessary whitespace from CSS and JavaScript files to reduce payload size.",
+      "category": "Developer Tool",
+      "tags": ["minify", "css", "javascript", "js", "compress", "optimizer"]
+    },
+    {
+      "title": "Cron Expression Explainer",
+      "url": "tool_template.html?tool=cron_explainer",
+      "description": "Translate 5-field cron schedules into clear human-readable English with validation and quick presets.",
+      "category": "Developer Tool",
+      "tags": ["cron", "crontab", "schedule", "linux", "parser", "explainer"]
+    },
+    {
+      "title": "Lorem Ipsum Generator",
+      "url": "tool_template.html?tool=lorem_generator",
+      "description": "Generate placeholder paragraphs, sentences, or words for mockups and testing in one click.",
+      "category": "Developer Tool",
+      "tags": ["lorem", "ipsum", "placeholder", "dummy", "text", "generator"]
+    },
+
     {
       "title": "Big-O Notation Cheat Sheet",
       "url": "guide_template.html?guide=big_o_notation",
